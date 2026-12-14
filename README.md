@@ -16,8 +16,8 @@ SAP S/4HANA Cloud 조달 Scope Item 13개(J45 · BMD · BNX · 18J · 22Z · BMR
 | **41F** | 파이프라인 자재 조달 (Procurement of Pipeline Materials) | 파이프라인 정보 레코드(ME11) → 소비 기록 201P(MIGO) → 정산 작업(F1683) → 결과 확인 | 41F_S4HANA2025-FPS2_BPD |
 | **1XF** | 가격 요청 (Request for Price) | RFQ 생성·게시 → 공급업체 견적 2건 입력 → 견적 확인 → 비교·낙찰 → 구매 계약 생성 → 견적 부족 상황 알림 | 1XF_S4HANA2025-FPS2_BPD |
 | **SL4** | 공급업체 평가 (Supplier Evaluation and Performance Monitoring) | 가중치·점수 규칙 → 운영 평가 → 점수 조정 → 설문지 → 평가 요청 → 평가자 응답 → 스코어카드 → 종합 점수 → 발송 | SL4_S4HANA2025-FPS2_BPD |
-| **1JI** | 실시간 구매 분석 (Real-Time Reporting, Monitoring, and Spend Visibility) | 구매 개요 페이지 → 계약·RFQ·PO·확인·일정 계약 모니터링 → 가격 차이 → 공급업체 분석 → 지연 PO → 송장 자동화율 (J45 PO · BMD 계약 · 1XF RFQ · BMR 일정 계약 · 41F 정산을 ★ 행으로 함께 표시) | 1JI_S4HANA2025-FPS2_BPD |
-| **BMC** | 핵심 재고 관리 (Core Inventory Management) | 초기 재고 → 참조 없는 입고(501) → 폐기 CO-PA·코스트 센터(551) → 보류(344)·해제(343)·품질 검사(350) → 1단계 이전(311) → 2단계 이전(313/315) → 재고 현황·자재 전표 → 저회전·불용 재고·이동·기간 분석 | BMC_S4HANA2025-FPS2_BPD |
+| **1JI** | 실시간 구매 분석 (Real-Time Reporting, Monitoring, and Spend Visibility) | 조달 개요(OVP) → 계약·RFQ·PO·확인·일정 계약 모니터링 → 가격 차이 → 공급업체 분석 → 지연 PO → 송장 자동화율 (J45 PO · BMD 계약 · 1XF RFQ · BMR 일정 계약 · 41F 정산을 ★ 행으로 함께 표시) | 1JI_S4HANA2025-FPS2_BPD |
+| **BMC** | 핵심 재고 관리 (Core Inventory Management) | 초기 재고 → 참조 없는 입고(501) → 폐기 CO-PA·코스트 센터(551) → 보류(344)·해제(343)·품질 검사(350) → 1단계 이전(311) → 2단계 이전(313/315) → 재고 현황·자재 문서 → 저회전·불용 재고·이동·기간 분석 | BMC_S4HANA2025-FPS2_BPD |
 
 상단 바의 **시나리오 이름(⌄)** 을 누르면 시나리오를 고를 수 있습니다. 맨 왼쪽 **☰** 버튼은 프로세스 단계 패널을 열고 닫습니다(패널 오른쪽 위 **X** 로도 닫기). 시나리오마다 문서 체인과 진행 상태가 따로 저장됩니다.
 
@@ -167,16 +167,23 @@ BPD 중 데모에서 단순화·생략한 부분: 1XF 사전 설정(워크플로
 **간단한 방법 (18J · 22Z · BMR · BMY · BMK 방식)** – 공통 엔진 `scenarios/shared/chain.ts`·`kit.tsx`·`define.ts` 사용:
 1. `store.ts` – `step(...)` 으로 `STEPS` 목록(선택 여부·선행 단계 포함), `makeChain(OPTS)` 로 문서 체인 저장소.
 2. `screens.tsx` – 단계마다 `export const [idF, idG] = pair(() => spec)` 한 줄 – 같은 spec(필드·표·버튼·완료 메시지)이 Fiori와 SAP GUI 화면으로 동시에 렌더링됩니다. `autoLaunchpad(STEPS, 힌트)` 로 Launchpad 자동 생성.
+   Fiori 플로어플랜은 앱 이름으로 자동 결정됩니다: 모니터·목록은 `list`(필터 바 + 표), 생성·조회는 `object`(개체 페이지), 내 수신함은 `inbox`. 다르면 spec에 `plan` 을 지정합니다. 깃발 값은 `☑` / `☐` 로 쓰면 체크박스로 표시됩니다.
 3. `index.tsx` – `defineChain({...})` + 가이드(`GX` / `B`(버튼) / `L`(설명)) + 브리핑.
 
 **직접 구현 방법 (BMD·BNX 방식)**:
 1. `store.ts` – 문서 체인 상태와 액션, `meets()`/`autoComplete()` (zustand persist + `anchoredMerge` 로 날짜 재기준).
-2. `screens.tsx` – 단계별 `XxxF` / `XxxG` 화면. 공통 화면은 `scenarios/shared/ui.tsx` (Launchpad, 내 받은 편지함, 입고, 송장, 자재 전표, PDF).
+2. `screens.tsx` – 단계별 `XxxF` / `XxxG` 화면. 공통 화면은 `scenarios/shared/ui.tsx` (Launchpad, 내 수신함, 입고, 송장, 자재 문서, PDF).
 3. `index.tsx` – `ScenarioDef`: 단계 목록, 화면 등록(지연 로딩), T-Code 맵, 런타임(완료 규칙·선행 조건·요약), 가이드 문구(`target` = 버튼에 보이는 글자, `done` = 완료 조건), 브리핑.
 4. `src/scenarios/index.ts` 의 `SCENARIOS` 에 추가하면 시나리오 메뉴에 나타납니다. 메뉴의 분류·순서는 `src/scenarios/catalog.ts`(Scope Item 맵)가 `code` 로 자동 결정합니다.
 5. 새 아이콘(`<Icon name="...">`)을 쓰면 `src/icons.ts` 에 import 한 줄 추가.
 
 J45에 단계를 추가할 때는 `src/steps.ts`, `src/steps/<이름>.tsx`, `src/steps/index.tsx`, `src/harness/guide.ts` 를 함께 수정합니다.
+
+## 화면 디자인 기준
+
+- **Fiori**: SAP Horizon 테마(`--sap*` 변수), 컴팩트 밀도. Launchpad('구매 요청 처리' 페이지 포함), 조달 개요, 구매 오더 품목 모니터(F2358), 구매 오더(신규·변경·조회), 공급업체 값 도움말, 구매 요청 관리 - 프로페셔널 리스트(F2229), 구매 문서의 입고 전기(F0843), 자재 문서 개요·상세, 공급업체 송장 생성, 구매 요청 처리(F1048A)와 공급처 선택, 구매 오더 품목은 실제 시스템 화면에 맞췄습니다. 나머지 앱은 같은 플로어플랜 규칙으로 그린 화면입니다.
+- **SAP GUI**: Signature 테마 실제 화면의 색·간격에 맞췄습니다(`gui.css`의 `--g-*` 변수). Easy Access, ME57, ME51N, ME21N/22N/23N, ME2M, SBWP, MIGO, MIRO, MB03, MB90 선택 화면, MR11(선택 화면·리스트)은 실제 트랜잭션 화면을 보고 그렸습니다. 그 밖의 트랜잭션은 같은 부품으로 그린 간략 화면입니다. 결과 메시지는 화면 안이 아니라 상태 표시줄(`GStatus`)에 나옵니다. 흰색 필드는 입력 가능, 회색은 조회 전용입니다. 시연에 영향이 없는 흰색 필드(`open`)는 값이 고정되어 있습니다.
+- 72 글꼴과 UI5 언어 데이터는 CDN에서 읽습니다. 인터넷이 없으면 시스템 글꼴로 표시되고 기능은 그대로 동작합니다.
 
 ## 구조
 
@@ -191,14 +198,17 @@ src/
     index.ts              시나리오 목록 (메뉴 순서)
     j45.tsx               J45를 시나리오 계약에 연결
     bmd/ · bnx/           store.ts · screens.tsx · index.tsx
-    shared/               공통 SAP 화면(ui.tsx) · 저장/날짜 재기준(persist.ts)
+    shared/               공통 SAP 화면(ui.tsx) · Launchpad(launchpad.tsx) · 화면 엔진(kit.tsx) · 저장/날짜 재기준(persist.ts)
   harness/              ── 발표자 도구 (SAP 화면 바깥) ──
     DemoLayout.tsx        전체 배치 + 시나리오 라우트
     DemoBar.tsx           상단 바 · ScenarioMenu.tsx 시나리오 선택
     ProcessBar.tsx · Sidebar.tsx · GuidePanel.tsx · ScenarioIntro.tsx · RoleBanner.tsx · StepGuard.tsx
     guide.ts              J45 가이드 문구 · highlight.ts 가이드 대상 찾기·테두리 · progress.ts
     Setup.tsx             데모 환경 설정 페이지
-  components/           SAP 화면 부품: fiori/*, gui/*, Help(?)
+  components/           SAP 화면 부품 · Help(?)
+    fiori/                Fiori.tsx(셸·ObjectPage·FilterBar·표·필드) · Documents.tsx(내 수신함·입고·자재 문서·송장)
+                          Overview.tsx(조달 개요 OVP) · Charts.tsx(막대·선·도넛·마이크로 차트) · Busy.tsx
+    gui/                  Gui.tsx(창·도구 모음·필드·ALV 표·상태 표시줄 GStatus·신호등 GLight) · Transactions.tsx(ME57·ME51N·MIGO·MIRO 공용 화면) · icons.tsx
   styles/
     harness/              base · demobar · processbar · sidebar · stage · guide · scenario · scenario-menu · help · setup
     sap/                  fiori(Horizon) · gui(SAP GUI) · print(PDF 미리보기)

@@ -29,7 +29,7 @@ export const OPTS: ChainOpts = {
   }),
   msgs: {
     inforecord: (n) => `구매 정보 레코드 ${jo(n.info, '이')} 저장되었습니다 (파이프라인)`,
-    consume: (n) => `자재 전표 ${jo(n.md, '이')} 전기되었습니다 (201P)`,
+    consume: (n) => `자재 문서 ${jo(n.md, '이')} 전기되었습니다 (201P)`,
     settle: (n) => `작업 ${jo(n.job, '이')} 예약되었습니다 – 정산 문서 ${n.inv}`,
   },
 };

@@ -52,7 +52,7 @@ const TCODES: Record<string, string> = {
 
 const REQ: Record<string, { text: string; goto: string }> = {
   none: { text: '', goto: 'launchpad' },
-  pr: { text: '아웃라인 계약용 구매 요청이 아직 없습니다.', goto: 'pr' },
+  pr: { text: '개괄 계약용 구매 요청이 아직 없습니다.', goto: 'pr' },
   contract: { text: '구매 계약이 아직 생성되지 않았습니다.', goto: 'contract' },
   'contract-released': { text: '구매 계약이 생성되고 승인(릴리스)되어야 합니다.', goto: 'approve' },
   po: { text: '계약을 참조한 구매 오더(릴리스 오더)가 아직 없습니다.', goto: 'po' },
@@ -83,7 +83,7 @@ function useRuntime(): Runtime {
       { label: '구매 요청 (RV)', value: s.prRv === 'None' ? '–' : s.numbers.prRv },
       { label: '구매 계약', value: s.contract ? `${s.numbers.contract} v${s.contract.version}` : '–' },
       { label: 'PO (릴리스 오더)', value: s.po ? s.numbers.po : '–' },
-      { label: '자재 전표', value: s.gr?.docNo ?? '–' },
+      { label: '자재 문서', value: s.gr?.docNo ?? '–' },
       { label: '송장', value: s.invoice?.doc ?? '–' },
     ],
     reset: s.reset, briefed: s.briefed, setBriefed: s.setBriefed, markVisited: s.markVisited,
@@ -102,20 +102,21 @@ function useGuide(id: string): StepGuide {
     case 'launchpad': return {
       situation: `${jo(pur, '이')} 로그인했습니다. 올해 반복 구매하는 상품 TG10·TG11을 건별 견적 대신 연간 계약으로 묶으려고 합니다.`,
       fiori: [
-        { text: "'구매' 스페이스의 '구매 요청 관리 - 전문가용' 타일 클릭", why: '계약을 만들기 위한 아웃라인 계약 요청(RV)부터 등록합니다.', target: '구매 요청 관리 - 전문가용', done: false },
+        { text: "'구매' 스페이스의 '구매 요청 관리 - 프로페셔널' 타일 클릭", why: '계약을 만들기 위한 개괄 계약 요청(RV)부터 등록합니다.', target: '구매 요청 관리 - 프로페셔널', done: false },
         { text: "'소싱 및 계약' 스페이스 보여 주기", why: '계약 관리, 계약 품목 모니터링, 소스 리스트 등 계약 업무 앱이 한곳에 모여 있습니다.', target: '소싱 및 계약', done: false },
       ],
       gui: [{ text: "'ME51N - 생성' 더블클릭", why: '구매 요청 생성 트랜잭션입니다. 계약 관련 트랜잭션은 ME31K/ME32K/ME33K입니다.', target: 'ME51N - 생성', done: false }],
       value: '구매 담당자는 운영 구매와 소싱·계약 업무를 같은 홈에서 처리합니다.',
     };
     case 'pr': return {
-      situation: `계약 체결 전, 필요한 연간 물량을 '아웃라인 계약 요청(RV)'으로 등록합니다. 나중에 관련 문서를 한 번에 찾을 수 있도록 요구 추적 번호 ${jo(TRACKING, '을')} 붙입니다.`,
+      situation: `계약 체결 전, 필요한 연간 물량을 '개괄 계약 요청(RV)'으로 등록합니다. 나중에 관련 문서를 한 번에 찾을 수 있도록 요구 추적 번호 ${jo(TRACKING, '을')} 붙입니다.`,
       fiori: [
+        { text: "목록 도구 모음의 '생성' 클릭", why: '기존 요청 목록에서 새 구매 요청을 시작합니다.', target: '생성' },
         { text: "문서 유형 'Outline Agrmt. Reqn. (RV)' 설명", why: '일반 구매 요청(NB)과 달리, 구매 오더가 아니라 계약을 만들기 위한 요청입니다.' },
         { text: `품목 TG10 50개, TG11 10개와 추적 번호 ${TRACKING} 확인`, why: '추적 번호는 요청 → 계약 → PO로 그대로 넘어가 전체 흐름을 이어 줍니다.' },
         { text: "하단 '생성' 클릭", why: `구매 요청 ${jo(s.numbers.prRv, '이')} 저장됩니다.`, target: '생성', done: s.prRv !== 'None' },
       ],
-      gui: [{ text: "문서 유형 'RV' 확인 후 '저장' 클릭", why: 'ME51N에서 아웃라인 계약 요청을 저장합니다.', target: '저장', done: s.prRv !== 'None' }],
+      gui: [{ text: "문서 유형 'RV' 확인 후 '저장' 클릭", why: 'ME51N에서 개괄 계약 요청을 저장합니다.', target: '저장', done: s.prRv !== 'None' }],
       value: '계약이 필요한 물량도 요청 단계부터 시스템에 기록되어 승인·추적이 가능합니다.',
     };
     case 'contract': return {
@@ -135,16 +136,16 @@ function useGuide(id: string): StepGuide {
         { text: "'승인' 클릭", why: '승인해야 계약이 소스로 쓰이고 릴리스 오더를 만들 수 있습니다.', target: '승인', done: ct?.status === 'Released' },
         { text: "'제출' 클릭", why: '계약 상태가 릴리스됨으로 바뀝니다.', target: '제출', done: ct?.status === 'Released' },
       ],
-      gui: [{ text: "작업 선택 후 '✔ 릴리스(승인)'", why: 'SBWP에서 같은 워크플로 작업을 처리합니다.', target: '✔ 릴리스(승인)', done: ct?.status === 'Released' }],
+      gui: [{ text: "작업 선택 후 '릴리스(승인)'", why: 'SBWP에서 같은 워크플로 작업을 처리합니다.', target: '릴리스(승인)', done: ct?.status === 'Released' }],
       value: '금액 기준 승인 규칙을 설정만으로 운영하며 계약 통제를 강화합니다.',
     };
     case 'print': return {
       situation: '승인된 계약서를 공급업체에 보내기 전에 출력물을 확인합니다.',
       fiori: [
-        { text: "'출력 관리' 탭 확인", why: '계약서는 이메일 채널로 공급업체에 발송됩니다.', target: '출력 관리' },
+        { text: "'출력 관리' 섹션 확인", why: '계약서는 이메일 채널로 공급업체에 발송됩니다.', target: '출력 관리' },
         { text: "'문서 표시' 클릭", why: '계약 번호, 유효 기간, 품목별 목표 수량과 가격이 인쇄된 PDF입니다.', target: '문서 표시', done: s.printed },
       ],
-      gui: [{ text: "'🖨 인쇄 미리보기' 클릭", why: 'ME33K에서 계약서 출력물을 미리 봅니다.', target: '🖨 인쇄 미리보기', done: s.printed }],
+      gui: [{ text: "'인쇄 미리보기' 클릭", why: 'ME33K에서 계약서 출력물을 미리 봅니다.', target: '인쇄 미리보기', done: s.printed }],
       value: '계약서 발송이 표준화되고 발송 이력이 남습니다.',
     };
     case 'source': return {
@@ -154,7 +155,7 @@ function useGuide(id: string): StepGuide {
         { text: "생성된 소스(계약 품목) 확인 후 '기존 항목에 추가 후 저장'", why: '계약이 고정 공급원으로 등록되어 MRP가 만든 요청에 자동으로 지정됩니다.', target: '기존 항목에 추가 후 저장', done: s.sourceList },
       ],
       gui: [
-        { text: "'▶ 실행 (F8)' 클릭", why: 'ME05가 유효한 계약에서 소스 리스트 레코드를 제안합니다.', target: '▶ 실행 (F8)' },
+        { text: "'실행 (F8)' 클릭", why: 'ME05가 유효한 계약에서 소스 리스트 레코드를 제안합니다.', target: '실행 (F8)' },
         { text: "'저장' 클릭", why: '제안된 레코드를 저장합니다.', target: '저장', done: s.sourceList },
       ],
       value: '고정 공급원 지정으로 요청이 자동으로 계약 가격에 연결됩니다.',
@@ -174,7 +175,7 @@ function useGuide(id: string): StepGuide {
       fiori: [
         { text: "필터의 추적 번호 확인 후 '실행' 클릭", why: '요청(RV), 계약, 요청(NB), PO가 한 목록에 나옵니다.', target: '실행' },
       ],
-      gui: [{ text: "'▶ 실행 (F8)' 클릭", why: 'ME2N에서 요구 추적 번호로 구매 문서를 조회합니다.', target: '▶ 실행 (F8)' }],
+      gui: [{ text: "'실행 (F8)' 클릭", why: 'ME2N에서 요구 추적 번호로 구매 문서를 조회합니다.', target: '실행 (F8)' }],
       value: '요청부터 계약·발주까지 하나의 번호로 끝까지 추적합니다.',
     };
     case 'monitor': return {
@@ -183,12 +184,12 @@ function useGuide(id: string): StepGuide {
         { text: "'릴리스 수량'과 '소진율' 열 설명", why: `릴리스 오더가 생길 때마다 자동으로 갱신됩니다. (TG10 ${ct?.items[0].released ?? 0}/500, TG11 ${ct?.items[1].released ?? 0}/100)` },
         { text: '헤더의 목표 금액 대비 릴리스 금액 설명', why: '계약 갱신이나 재협상 시점을 판단하는 근거가 됩니다.' },
       ],
-      gui: [{ text: 'ME3M 목록의 릴리스됨·잔여 수량 확인', why: '자재별 아웃라인 계약 현황입니다.' }],
+      gui: [{ text: 'ME3M 목록의 릴리스됨·잔여 수량 확인', why: '자재별 개괄 계약 현황입니다.' }],
       value: '계약 소진 현황을 실시간으로 보고 재협상·갱신 시점을 놓치지 않습니다.',
     };
     case 'reference': return GX(`계약 ${s.numbers.contract} 조건을 템플릿으로 저장하고, 두 번째 공급업체 ${jo(REF_SUPPLIER.name, '와')} 같은 조건의 계약을 만듭니다.`, [
       L('템플릿 원본·복사된 품목 설명', '품목·목표 수량·조건이 템플릿에서 복사되고 공급업체와 단가만 바꿉니다.'),
-      B('참조 계약 생성', '💾 저장', `계약 ${jo(s.numbers.refContract, '이')} 생성됩니다 (단가 ${REF_SUPPLIER.price} EUR).`, !!s.ext.reference),
+      B('참조 계약 생성', '저장', `계약 ${jo(s.numbers.refContract, '이')} 생성됩니다 (단가 ${REF_SUPPLIER.price} EUR).`, !!s.ext.reference),
     ], '표준 계약 조건을 재사용해 계약 작성 시간과 오류를 줄입니다.');
     case 'notify': return GX('구매 담당자는 만료가 다가오는 계약과 소진율 알림을 받습니다.', [
       L('만료까지 남은 일수 설명', '유효 종료일이 가까운 계약을 자동으로 알려 갱신 시점을 놓치지 않게 합니다.'),
@@ -196,15 +197,15 @@ function useGuide(id: string): StepGuide {
     ], '계약 만료로 인한 공급 중단·가격 상승을 예방합니다.');
     case 'mass': return GX('연간 계약을 갱신하기로 했습니다. 관련 계약의 유효 종료일을 한 번에 연장합니다.', [
       L('대상 계약과 새 유효 종료일 설명', '템플릿으로 만든 참조 계약도 함께 선택됩니다.'),
-      B('일괄 변경 적용', '▶ 실행 (F8)', `작업 ${jo(s.numbers.job, '이')} 백그라운드에서 실행됩니다.`, !!s.ext.mass),
+      B('일괄 변경 적용', '실행 (F8)', `작업 ${jo(s.numbers.job, '이')} 백그라운드에서 실행됩니다.`, !!s.ext.mass),
     ], '여러 계약을 열지 않고 조건을 일괄 갱신합니다.');
     case 'poapprove': return GX(`릴리스 오더 ${s.numbers.po}(800 EUR)가 PO 승인 규칙(${PO_APPROVAL_LIMIT} EUR 초과)에 걸렸습니다.`, [
       L('참조 계약·계약 단가 설명', '계약 가격이 적용된 PO라도 금액 기준 승인은 별도로 적용됩니다.'),
-      B('승인', '✔ 릴리스(승인)', '승인되어야 공급업체에 발송되고 입고할 수 있습니다.', !!s.ext.poapprove),
+      B('승인', '릴리스(승인)', '승인되어야 공급업체에 발송되고 입고할 수 있습니다.', !!s.ext.poapprove),
     ], '계약 기반 구매도 지출 통제를 유지합니다.');
     case 'reverse': return GX(`입고 후 TG11 ${REVERSAL.qty} PC가 파손된 것을 발견했습니다. 입고를 일부만 취소합니다.`, [
       L('역분개 수량 설명', '전체 전표가 아니라 해당 품목·수량만 이동 유형 102로 되돌립니다.'),
-      B('역분개 전기', '전기', `자재 전표 ${jo(s.numbers.revDoc, '이')} 전기되고 송장 제안 수량이 줄어듭니다.`, !!s.ext.reverse),
+      B('역분개 전기', '전기', `자재 문서 ${jo(s.numbers.revDoc, '이')} 전기되고 송장 제안 수량이 줄어듭니다.`, !!s.ext.reverse),
     ], '재고·GR/IR이 실제 받은 수량과 일치하게 정정됩니다.');
     case 'gr': return {
       situation: `공급업체 ${sup}의 물품이 도착했습니다. ${jo(ROLE_KO['Warehouse Clerk'], '이')} PO ${s.numbers.po} 기준으로 입고합니다.`,
@@ -220,12 +221,12 @@ function useGuide(id: string): StepGuide {
       return {
         situation: `공급업체 송장이 도착했습니다. 계약 가격 ${CONTRACT_PRICE} EUR가 그대로 청구되었는지 PO·입고와 대조합니다.`,
         fiori: [
-          { text: "구매 오더 번호 확인 후 '추가' 클릭", why: '입고 수량 × 계약 가격으로 송장 품목이 채워집니다.', target: '추가', done: added || !!s.invoice },
+          { text: "구매 오더 번호 확인 후 '모두 지정' 클릭", why: '입고 수량 × 계약 가격으로 송장 품목이 채워집니다.', target: '모두 지정', done: added || !!s.invoice },
           { text: '잔액이 0.00이고 녹색인지 확인', why: '계약 가격과 송장 가격이 같다는 뜻입니다.' },
           { text: "하단 '전기' 클릭", why: '매입채무가 생기고 GR/IR이 상계됩니다.', target: '전기', done: !!s.invoice },
         ],
         gui: [
-          { text: "PO 참조 후 '↵ 적용'", why: 'MIRO가 입고 기준으로 품목을 제안합니다.', target: '↵ 적용', done: added || !!s.invoice },
+          { text: "PO 참조 후 '적용'", why: 'MIRO가 입고 기준으로 품목을 제안합니다.', target: '적용', done: added || !!s.invoice },
           { text: "'전기' 클릭", why: '송장 전표가 생성됩니다.', target: '전기', done: !!s.invoice },
         ],
         value: '계약 가격과 다르면 자동으로 차이가 드러나 과다 청구를 막습니다.',
@@ -236,7 +237,7 @@ function useGuide(id: string): StepGuide {
       fiori: [
         { text: "상단 '편집' 클릭", why: '활성 계약은 그대로 운영되고, 변경 요청이 새 버전으로 만들어집니다.', target: '편집', done: s.versions.length > 0 },
         { text: "목표 금액을 올리고 '새 버전 사유'를 선택한 뒤 '저장'", why: '버전 관련 필드(목표 금액)를 바꾸면 새 버전이 생성됩니다.', target: '저장', done: s.versions.length > 0 },
-        { text: "'버전 이력' 탭에서 '비교' 클릭", why: '이전 버전과 현재 버전의 차이를 필드 단위로 보여 줍니다.', target: '비교' },
+        { text: "'버전 이력' 섹션에서 '비교' 클릭", why: '이전 버전과 현재 버전의 차이를 필드 단위로 보여 줍니다.', target: '비교' },
       ],
       gui: [{ text: "목표 금액 변경 후 '저장'", why: 'ME32K에서 계약을 변경하면 버전이 올라갑니다.', target: '저장', done: s.versions.length > 0 }],
       value: '계약 조건 변경 이력이 버전으로 관리되어 감사와 분쟁 대응이 쉬워집니다.',

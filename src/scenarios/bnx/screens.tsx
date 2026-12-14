@@ -5,11 +5,14 @@ import { Dialog, MessageStrip } from '@ui5/webcomponents-react';
 import type { StepProps } from '../../steps/types';
 import { ROLE_USER } from '../../steps';
 import { useScenarioNav } from '../../scenarioContext';
-import { fmtAmt, fmtDate, fmtNum } from '../../format';
+import { addDays, todayIso, fmtAmt, fmtDate, fmtNum } from '../../format';
+import { PrProfessional } from '../../components/fiori/Documents';
+import { PrWorklist } from '../../components/fiori/PrWorklist';
 import {
-  FBtn, FilterBar, FioriShell, FooterBar, FormGroup, FTable, FVal, PageHeader, Section, Status, showToast, FLink,
+  FBtn, FilterBar, FioriShell, FooterBar, FormGroup, FTable, FVal, NameId, PageHeader, Section, Status, showToast, FLink,
 } from '../../components/fiori/Fiori';
-import { GBtn, GField, GGroup, GTable, GuiWindow } from '../../components/gui/Gui';
+import { GBtn, GField, GGroup, GStatus, GTable, GuiWindow } from '../../components/gui/Gui';
+import { AssignScreen, PrScreen } from '../../components/gui/Transactions';
 import { Help } from '../../components/Help';
 import { isOptOn, useOrg } from '../types';
 import {
@@ -42,25 +45,25 @@ export function LaunchpadF({ step }: StepProps) {
   const s = useBnx();
   return <LaunchpadFiori step={step} spaces={{
     구매: [
-      { section: '운영 구매', tiles: [
-        { title: '구매 요청 관리 - 전문가용', sub: 'Manage Purchase Requisitions - Professional', icon: 'request', to: 'pr' },
-        { title: '구매 요청 처리', sub: 'Process Purchase Requisitions', icon: 'activity-items', to: 'po', kpi: s.pr === 'Created' ? 1 : 0, foot: '미결' },
-        { title: '구매 오더 관리', sub: 'Manage Purchase Orders', icon: 'sales-document', to: 'additem' },
-        { title: '구매 오더 일괄 변경', sub: 'Mass Changes to Purchase Orders', icon: 'edit', to: 'mass' },
-        { title: '업무량 재배분', sub: 'Manage Workload of Purchasers', icon: 'org-chart', to: 'workload' },
-        { title: 'Limit 품목 추가', sub: 'Manage Purchase Orders - Limit Item', icon: 'expense-report', to: 'limit' },
-        { title: '송장 계획', sub: 'Manage Purchase Orders - Invoicing Plan', icon: 'calendar', to: 'invplan' },
+      { section: '빠른 액세스', tiles: [
+        { title: '구매 요청 관리 - 프로페셔널', sub: '', icon: 'request', to: 'pr' },
+        { title: '구매 요청 처리', sub: '', icon: 'activity-items', to: 'po', kpi: s.pr === 'Created' ? 1 : 0, foot: '미결' },
+        { title: '구매 오더 관리', sub: '', icon: 'sales-document', to: 'additem' },
+        { title: '구매 오더 일괄 변경', sub: '', icon: 'edit', to: 'mass' },
+        { title: '업무량 재배분', sub: '', icon: 'org-chart', to: 'workload' },
+        { title: 'Limit 품목 추가', sub: '', icon: 'expense-report', to: 'limit' },
+        { title: '송장 계획', sub: '', icon: 'calendar', to: 'invplan' },
       ] },
-      { section: '승인', tiles: [{ title: '내 받은 편지함', sub: 'My Inbox - All Items', icon: 'inbox', to: s.invoice?.blocked ? 'release' : 'approve', kpi: (s.po?.status === 'Pending' ? 1 : 0) + (s.invoice?.blocked ? 1 : 0), foot: '작업' }] },
+      { section: '승인', tiles: [{ title: '내 수신함', sub: '', icon: 'inbox', to: s.invoice?.blocked ? 'release' : 'approve', kpi: (s.po?.status === 'Pending' ? 1 : 0) + (s.invoice?.blocked ? 1 : 0), foot: '작업' }] },
     ],
-    '재고 처리': [{ section: '입고', tiles: [
-      { title: '구매 문서에 대한 입고 전기', sub: 'Post Goods Receipt for Purchasing Document', icon: 'shipping-status', to: 'gr' },
-      { title: '자재 전표 개요', sub: 'Material Documents Overview', icon: 'documents', to: 'slip' },
+    '재고 처리': [{ section: '빠른 액세스', tiles: [
+      { title: '구매 문서의 입고 전기', sub: '', icon: 'shipping-status', to: 'gr' },
+      { title: '자재 문서 개요', sub: '', icon: 'documents', to: 'slip' },
     ] }],
-    매입채무: [{ section: '송장 처리', tiles: [
-      { title: '공급업체 송장 생성', sub: 'Create Supplier Invoice', icon: 'request', to: 'invoice' },
-      { title: '송장 축소 (Limit 품목)', sub: 'Create Supplier Invoice - Reduction', icon: 'receipt', to: 'reduce' },
-      { title: '계정 지정별 구매 오더 품목', sub: 'Purchase Order Items by Account Assignment', icon: 'monitor-payments', to: 'monitor' },
+    '채무 - 조달': [{ section: '빠른 액세스', tiles: [
+      { title: '공급업체 송장 생성', sub: '', icon: 'request', to: 'invoice' },
+      { title: '송장 축소 (Limit 품목)', sub: '', icon: 'receipt', to: 'reduce' },
+      { title: '계정 지정별 구매 오더 품목', sub: '', icon: 'monitor-payments', to: 'monitor' },
     ] }],
   }} />;
 }
@@ -75,8 +78,8 @@ const TREE: MenuNode[] = [{ id: 'sap', label: 'SAP 메뉴', children: [{ id: 'mm
       { id: 'me5w', label: '구매 요청 재배정', tcode: 'ME5W', to: 'workload' },
     ] },
   ] },
-  { id: 'im', label: '재고 관리', children: [{ id: 'migo', label: '자재 이동', tcode: 'MIGO', to: 'gr' }, { id: 'mb90', label: '자재 전표 출력', tcode: 'MB90', to: 'slip' }] },
-  { id: 'liv', label: '물류 송장 검증', children: [{ id: 'miro', label: '수신 송장 입력', tcode: 'MIRO', to: 'invoice' }, { id: 'mrbr', label: '차단된 송장 릴리스', tcode: 'MRBR', to: 'release' }, { id: 'red', label: '송장 축소', tcode: 'MIRO_RED', to: 'reduce' }] },
+  { id: 'im', label: '재고 관리', children: [{ id: 'migo', label: '자재 이동', tcode: 'MIGO', to: 'gr' }, { id: 'mb90', label: '자재 문서 출력', tcode: 'MB90', to: 'slip' }] },
+  { id: 'liv', label: '물류 송장 검증', children: [{ id: 'miro', label: '수령 송장 입력', tcode: 'MIRO', to: 'invoice' }, { id: 'mrbr', label: '차단된 송장 릴리스', tcode: 'MRBR', to: 'release' }, { id: 'red', label: '송장 축소', tcode: 'MIRO_RED', to: 'reduce' }] },
 ] }, { id: 'wf', label: '사무실', children: [{ id: 'sbwp', label: '비즈니스 워크플레이스', tcode: 'SBWP', to: 'approve' }] }] }];
 
 export const LaunchpadG = ({ step }: StepProps) => <LaunchpadGui step={step} tree={TREE} hint={<>소모품은 계정 지정 <b>K</b>(코스트 센터)로 구매해 재고 없이 바로 비용 처리됩니다. 예: <b>ME51N</b>, <b>MIGO</b>, <b>MIRO</b>.</>} />;
@@ -84,7 +87,7 @@ export const LaunchpadG = ({ step }: StepProps) => <LaunchpadGui step={step} tre
 /* ============================================================ 1 Purchase requisition */
 const itemCols = (c: ReturnType<typeof useOrg>) => [
   { key: 'i', label: '품목', render: (i: BnxItem) => i.item },
-  { key: 'm', label: '자재 / 내역', render: (i: BnxItem) => <><b>{i.text}</b><div className="f-muted">{i.material || `자재 그룹 ${i.matGroup}`}</div></> },
+  { key: 'm', label: '자재 / 내역', render: (i: BnxItem) => <NameId n={i.text} id={i.material || `자재 그룹 ${i.matGroup}`} /> },
   { key: 'q', label: '수량', align: 'right' as const, render: (i: BnxItem) => `${i.qty} ${i.unit}` },
   { key: 'p', label: '순 가격', align: 'right' as const, render: (i: BnxItem) => fmtAmt(i.price, c.currency) },
   { key: 'a', label: '계정 지정', render: (i: BnxItem) => <>{i.acct}<Help k="acctAssign" /></> },
@@ -96,8 +99,9 @@ export function PrF({ step }: StepProps) {
   const c = useOrg();
   const done = s.pr !== 'None';
   return (
-    <FioriShell title="구매 요청 관리 - 전문가용" role={step.role}>
-      <PageHeader breadcrumb={['구매 요청 관리 - 전문가용']} title={done ? `구매 요청 ${s.numbers.pr}` : '새 구매 요청'} subtitle="Pur. Requisition (NB)"
+    <PrProfessional role={step.role} saved={done ? { no: s.numbers.pr, type: '구매 요청 (NB)', value: fmtAmt(itemsValue([ITEM10]), c.currency), items: 1, status: '저장됨' } : undefined}>
+    <FioriShell title="구매 요청 관리 - 프로페셔널" role={step.role}>
+      <PageHeader title={done ? `구매 요청 ${s.numbers.pr}` : '신규 구매 요청'} subtitle="Pur. Requisition (NB)"
         status={done ? <Status state="Positive" text={s.pr === 'Ordered' ? 'PO 생성됨' : '저장됨'} /> : undefined} />
       <div className="f-page-body">
         {done && <MessageStrip design="Positive" hideCloseButton className="f-strip">구매 요청 {s.numbers.pr}{pc(s.numbers.pr, '이')} 생성되었습니다 – 공급원으로 계약 {s.numbers.contract}{pc(s.numbers.contract, '이')} 자동 결정되었습니다.</MessageStrip>}
@@ -113,33 +117,20 @@ export function PrF({ step }: StepProps) {
           <p className="f-muted">구매 조직 {c.purchasingOrg} · 구매 그룹 {PURCH_GROUP} · 플랜트 {c.plant}. 계정 지정 K는 재고가 아니라 코스트 센터 비용으로 처리됩니다.</p>
         </Section>
       </div>
-      {!done && <FooterBar><FBtn emph onClick={() => { s.createPR(); showToast(`구매 요청 ${jo(s.numbers.pr, '이')} 생성되었습니다`); }}>생성</FBtn><FBtn>초안 저장</FBtn></FooterBar>}
+      {!done && <FooterBar><FBtn emph onClick={() => { s.createPR(); showToast(`구매 요청 ${jo(s.numbers.pr, '이')} 생성되었습니다`); }}>생성</FBtn><FBtn trans>초안 저장</FBtn></FooterBar>}
     </FioriShell>
+    </PrProfessional>
   );
 }
 
 export function PrG({ step }: StepProps) {
   const s = useBnx();
+  const c = useOrg();
   const done = s.pr !== 'None';
   return (
-    <GuiWindow title={done ? `구매 요청 ${s.numbers.pr} 표시` : '구매 요청 생성'} tcode={step.tcode} role={step.role}
-      appToolbar={<><GBtn>문서 개요 켜기</GBtn><GBtn icon="💾" disabled={done} onClick={s.createPR}>저장</GBtn></>}>
-      <div className="g-pad">
-        <div className="g-row"><select className="g-select" disabled><option>NB 구매 요청</option></select></div>
-        <GTable minRows={3} rows={[ITEM10]} rowKey={(i) => i.item} columns={[
-          { key: 'i', label: '품목', w: 40, render: (i) => i.item },
-          { key: 'a', label: 'A', w: 25, render: () => 'K' },
-          { key: 'm', label: '자재', w: 70, render: (i) => i.material },
-          { key: 't', label: '내역', w: 200, render: (i) => i.text },
-          { key: 'q', label: '수량', w: 50, align: 'right', render: (i) => i.qty },
-          { key: 'g', label: '구매 그룹', w: 60, render: () => PURCH_GROUP },
-          { key: 'cc', label: '코스트 센터', w: 80, render: (i) => i.split[0].cc },
-          { key: 'gl', label: 'G/L 계정', w: 80, render: (i) => i.gl },
-          { key: 'o', label: '계약', w: 90, render: () => s.numbers.contract },
-        ]} />
-        {done && <div className="g-ok-box">구매 요청 {s.numbers.pr}{pc(s.numbers.pr, '이')} 생성되었습니다</div>}
-      </div>
-    </GuiWindow>
+    <PrScreen step={step} type="구매 요청" number={s.numbers.pr} cur={c.currency} df={c.dateFormat} plantName={c.plantName} done={done} onSave={s.createPR}
+      rows={[ITEM10].map((i) => ({ item: i.item, acct: `K · ${i.split[0].cc} · ${i.gl}`, material: i.material, text: i.text, qty: i.qty, unit: i.unit, date: addDays(todayIso(), 10), matGroup: i.matGroup, plant: c.plant, group: PURCH_GROUP, requester: 'PURCHASER', price: i.price, supplier: `${SUPPLIER.no} ${SUPPLIER.name}`, porg: c.purchasingOrg, agreement: s.numbers.contract }))}
+      message={done && <>구매 요청 {s.numbers.pr}{pc(s.numbers.pr, '이')} 생성되었습니다</>} />
   );
 }
 
@@ -147,52 +138,30 @@ export function PrG({ step }: StepProps) {
 export function PoF({ step }: StepProps) {
   const s = useBnx();
   const c = useOrg();
-  const [open, setOpen] = useState(false);
-  const order = () => { s.createPO(); setOpen(false); showToast(`구매 오더 ${jo(s.numbers.po, '이')} 생성되었습니다`); };
   return (
-    <FioriShell title="구매 요청 처리" role={step.role}>
-      <PageHeader title="구매 요청 처리" subtitle="Process Purchase Requisitions (V2) (F1048A)" />
-      <FilterBar fields={[{ label: '구매 요청', value: <FVal v={s.numbers.pr} /> }]} />
-      <div className="f-page-body">
-        {s.po && <MessageStrip design="Positive" hideCloseButton className="f-strip">구매 요청 {s.numbers.pr}{pc(s.numbers.pr, '이')} 구매 오더 {s.numbers.po}{pc(s.numbers.po, '로')} 전환되었습니다{s.po.status === 'Pending' ? ' – 구매 관리자 승인 대기' : ''}.</MessageStrip>}
-        <FTable title="구매 요청" count={1} rowKey={(i) => i.item} rows={[ITEM10]} selected={['10']} onSelect={() => undefined}
-          toolbar={<><FBtn trans>RFQ 생성</FBtn><FBtn emph disabled={!!s.po} onClick={() => setOpen(true)}>구매 오더 생성</FBtn></>} columns={[
-            { key: 'pr', label: '구매 요청', render: () => <FLink>{s.numbers.pr}</FLink> },
-            ...itemCols(c).slice(1),
-            { key: 's', label: '공급원', render: () => <>{SUP}<div className="f-muted">계약 {s.numbers.contract}</div></> },
-            { key: 'st', label: '처리 상태', render: () => <Status state={s.po ? 'Positive' : 'Information'} text={s.po ? 'PO 생성됨' : '소스 지정됨'} /> },
-          ]} />
-      </div>
-      <Dialog open={open} headerText="구매 오더 미리보기" onClose={() => setOpen(false)} style={{ width: 620 }}
-        footer={<div className="f-dialog-footer"><FBtn emph onClick={order}>오더</FBtn><FBtn onClick={() => setOpen(false)}>취소</FBtn></div>}>
-        <div className="f-preview-grid">
-          <span>구매 오더 유형:</span><b>표준 PO (NB)</b><span>공급업체:</span><b>{SUP}</b>
-          <span>구매 그룹:</span><b>{PURCH_GROUP}</b><span>순 오더 금액:</span><b>{fmtAmt(itemsValue([ITEM10]), c.currency)}</b>
-        </div>
-        {isOptOn('bnx', 'approve') && <MessageStrip design="Information" hideCloseButton style={{ marginTop: 12 }}>구매 그룹 003 · 500 EUR 초과 → 유연한 워크플로가 구매 관리자 승인을 요청합니다.</MessageStrip>}
-      </Dialog>
-    </FioriShell>
+    <PrWorklist role={step.role} picked={[`${s.numbers.pr}/${ITEM10.item}`]}
+      rows={[{ pr: s.numbers.pr, item: ITEM10.item, text: ITEM10.text, material: ITEM10.material, group: ITEM10.matGroup, qty: ITEM10.qty, unit: ITEM10.unit, value: itemsValue([ITEM10]), date: addDays(todayIso(), 10),
+        ordered: s.po ? ITEM10.qty : 0, supplier: SUP, sources: 1, status: s.po ? 'PO 생성됨' : undefined }]}
+      strip={s.po && <MessageStrip design="Positive" hideCloseButton className="f-strip">구매 요청 {s.numbers.pr}{pc(s.numbers.pr, '이')} 구매 오더 {s.numbers.po}{pc(s.numbers.po, '로')} 전환되었습니다{s.po.status === 'Pending' ? ' – 구매 관리자 승인 대기' : ''}.</MessageStrip>}
+      po={s.po ? undefined : {
+        onOrder: () => { s.createPO(); showToast(`구매 오더 ${jo(s.numbers.po, '이')} 생성되었습니다`); },
+        fields: [
+          ['구매 오더 유형', '표준 PO (NB)'], ['공급업체', SUP], ['참조 계약', s.numbers.contract], ['구매 그룹', PURCH_GROUP],
+          ['계정 지정', <>{ITEM10.acct}<Help k="acctAssign" /></>], ['G/L 계정', <>{ITEM10.gl}<Help k="glAccount" /></>], ['순 오더 금액', fmtAmt(itemsValue([ITEM10]), c.currency)],
+        ],
+        body: isOptOn('bnx', 'approve') && <MessageStrip design="Information" hideCloseButton style={{ marginTop: 12 }}>구매 그룹 003 · 500 EUR 초과 → 유연한 워크플로가 구매 관리자 승인을 요청합니다.</MessageStrip>,
+      }} />
   );
 }
 
 export function PoG({ step }: StepProps) {
   const s = useBnx();
+  const c = useOrg();
   return (
-    <GuiWindow title="구매 요청 지정 및 처리" tcode={step.tcode} role={step.role}
-      appToolbar={<><GBtn>소스 지정</GBtn><GBtn disabled={!!s.po} onClick={s.createPO}>지정 개요 → 구매 오더 생성</GBtn></>}>
-      <div className="g-pad">
-        <GTable title="구매 요청 – 지정 리스트 (1)" rows={[ITEM10]} rowKey={(i) => i.item} selected={['10']} columns={[
-          { key: 'pr', label: '구매 요청', w: 90, render: () => s.numbers.pr },
-          { key: 'm', label: '자재', w: 70, render: (i) => i.material },
-          { key: 'q', label: '수량', w: 50, align: 'right', render: (i) => i.qty },
-          { key: 'a', label: 'A', w: 25, render: () => 'K' },
-          { key: 'v', label: '공급업체', w: 80, render: () => SUPPLIER.no },
-          { key: 'c', label: '계약', w: 90, render: () => s.numbers.contract },
-          { key: 'po', label: '구매 오더', w: 90, render: () => (s.po ? s.numbers.po : '') },
-        ]} />
-        {s.po && <div className="g-ok-box">표준 구매 오더 {s.numbers.po}{pc(s.numbers.po, '이')} 생성되었습니다</div>}
-      </div>
-    </GuiWindow>
+    <AssignScreen step={step} df={c.dateFormat} picked={[s.numbers.pr + ITEM10.item]}
+      rows={[{ pr: s.numbers.pr, item: ITEM10.item, material: ITEM10.material, text: ITEM10.text, qty: ITEM10.qty, unit: ITEM10.unit, date: addDays(todayIso(), 10), plant: c.plant, group: PURCH_GROUP, matGroup: ITEM10.matGroup, acct: 'K', requester: 'PURCHASER',
+        source: `계약   ${s.numbers.contract} 00010   공급업체   ${SUPPLIER.no.padStart(10, '0')}   P.Org ${c.purchasingOrg}`, po: s.po ? s.numbers.po : undefined }]}
+      onCreate={s.po ? undefined : s.createPO} message={s.po && <>표준 구매 오더 {s.numbers.po}{pc(s.numbers.po, '이')} 생성되었습니다</>} />
   );
 }
 
@@ -219,9 +188,9 @@ export function AddItemF({ step }: StepProps) {
   const save = () => { s.addTextItem(); setEdit(false); setDraft(false); showToast(`구매 오더 ${jo(s.numbers.po, '이')} 저장되었습니다`); };
   return (
     <FioriShell title="구매 오더 관리" role={step.role}>
-      <PageHeader breadcrumb={['구매 오더 관리']} title={`구매 오더 ${s.numbers.po}`} subtitle={`${SUP} · 구매 그룹 ${PURCH_GROUP}`}
+      <PageHeader title={`구매 오더 ${s.numbers.po}`} subtitle={`${SUP} · 구매 그룹 ${PURCH_GROUP}`}
         kpis={[{ label: '순 금액', value: fmtAmt(itemsValue(rows), c.currency) }]}
-        status={<Status state={po.status === 'Pending' ? 'Critical' : 'Positive'} text={po.status === 'Pending' ? '승인 중' : '발송됨'} />}
+        status={<Status state={po.status === 'Pending' ? 'Critical' : 'Positive'} text={po.status === 'Pending' ? '승인 중' : '보냄'} />}
         actions={!edit && !added ? <FBtn emph onClick={() => setEdit(true)}>편집</FBtn> : undefined} />
       <div className="f-page-body">
         {added && <MessageStrip design="Positive" hideCloseButton className="f-strip">품목 20(자재 번호 없는 사무용품)이 코스트 센터 2곳에 20/80으로 배분되어 저장되었습니다.</MessageStrip>}
@@ -245,8 +214,8 @@ export function AddItemG({ step }: StepProps) {
   const [draft, setDraft] = useState(false);
   const rows = draft && !added ? [...po.items, ITEM20] : po.items;
   return (
-    <GuiWindow title={`표준 PO ${s.numbers.po} 변경`} tcode={step.tcode} role={step.role}
-      appToolbar={<><GBtn disabled={added || draft} onClick={() => setDraft(true)}>＋ 품목 추가</GBtn><GBtn icon="💾" disabled={!draft || added} onClick={s.addTextItem}>저장</GBtn></>}>
+    <GuiWindow title={`표준 PO ${s.numbers.po} 변경`} tcode={step.tcode} role={step.role} onSave={!draft || added ? undefined : s.addTextItem}
+      appToolbar={<><GBtn>문서 개요 설정</GBtn><span className="g-sep" /><GBtn disabled={added || draft} onClick={() => setDraft(true)}>품목 추가</GBtn><GBtn>개인 설정</GBtn></>}>
       <div className="g-pad">
         <GTable minRows={4} rows={rows} rowKey={(i) => i.item} columns={[
           { key: 'i', label: '품목', w: 40, render: (i) => i.item },
@@ -264,7 +233,7 @@ export function AddItemG({ step }: StepProps) {
             { key: 'p', label: '%', w: 50, align: 'right', render: (x) => x.pct },
           ]} />
         </GGroup>}
-        {added && <div className="g-ok-box">표준 PO {s.numbers.po}{pc(s.numbers.po, '이')} 변경되었습니다</div>}
+        {added && <GStatus>표준 PO {s.numbers.po}{pc(s.numbers.po, '이')} 변경되었습니다</GStatus>}
       </div>
     </GuiWindow>
   );
@@ -282,20 +251,19 @@ export function MassF({ step }: StepProps) {
   ];
   return (
     <FioriShell title="구매 오더 일괄 변경" role={step.role}>
-      <PageHeader title="구매 오더 일괄 변경" subtitle="Mass Changes to Purchase Orders (F2593)" />
-      <FilterBar fields={[{ label: '자재 그룹', value: <FVal v="YBMM01, YBMM00" /> }, { label: '구매 조직', value: <FVal v={c.purchasingOrg} /> }, { label: '구매 그룹', value: <FVal v={PURCH_GROUP} /> }]} />
+      <FilterBar search fields={[{ label: '자재 그룹', value: <FVal v="YBMM01, YBMM00" /> }, { label: '구매 조직', value: <FVal v={c.purchasingOrg} /> }, { label: '구매 그룹', value: <FVal v={PURCH_GROUP} /> }]} />
       <div className="f-page-body">
         {s.massChanged && <MessageStrip design="Positive" hideCloseButton className="f-strip">일괄 변경 작업 {s.numbers.job}{pc(s.numbers.job, '이')} 성공적으로 완료되었습니다 – 지급 조건 0001 → 0003.</MessageStrip>}
         <FTable title="구매 오더 품목" count={rows.length} rowKey={(r) => r.po} rows={rows} selected={[s.numbers.po]} onSelect={() => undefined}
-          toolbar={<FBtn emph disabled={s.massChanged} onClick={() => setOpen(true)}>일괄 편집</FBtn>} columns={[
-            { key: 'po', label: '구매 오더', render: (r) => <><FLink>{r.po}</FLink>{r.mine && <span className="mine-tag">데모</span>}</> },
+          toolbar={<FBtn trans disabled={s.massChanged} onClick={() => setOpen(true)}>일괄 편집</FBtn>} columns={[
+            { key: 'po', label: '구매 오더', render: (r) => <><FLink>{r.po}</FLink></> },
             { key: 'i', label: '품목', render: (r) => r.item },
             { key: 't', label: '내역', render: (r) => r.text },
             { key: 'p', label: '지급 조건', render: (r) => <>{r.terms}<Help k="paymentTerms" /></> },
           ]} />
       </div>
       <Dialog open={open} headerText="일괄 편집" onClose={() => setOpen(false)} style={{ width: 520 }}
-        footer={<div className="f-dialog-footer"><FBtn emph onClick={() => { s.massChange(); setOpen(false); showToast('일괄 변경이 적용되었습니다'); }}>일괄 변경 적용</FBtn><FBtn onClick={() => setOpen(false)}>취소</FBtn></div>}>
+        footer={<div className="f-dialog-footer"><FBtn emph onClick={() => { s.massChange(); setOpen(false); showToast('일괄 변경이 적용되었습니다'); }}>일괄 변경 적용</FBtn><FBtn trans onClick={() => setOpen(false)}>취소</FBtn></div>}>
         <p className="f-dialog-text">헤더 필드 · 품목 필드 · 파트너 필드 중 변경할 값을 지정합니다 (선택 1건).</p>
         <FormGroup cols={1} fields={[{ label: '지급 조건', value: <select className="f-select" defaultValue="0003"><option value="0003">&lt;필드 값 교체&gt; 0003</option></select>, help: 'paymentTerms' }]} />
       </Dialog>
@@ -306,14 +274,14 @@ export function MassF({ step }: StepProps) {
 export function MassG({ step }: StepProps) {
   const s = useBnx();
   return (
-    <GuiWindow title="구매 오더 일괄 변경" tcode={step.tcode} role={step.role} appToolbar={<GBtn disabled={s.massChanged} onClick={s.massChange}>▶ 실행 (F8)</GBtn>}>
+    <GuiWindow title="구매 오더 일괄 변경" tcode={step.tcode} role={step.role} appToolbar={<GBtn disabled={s.massChanged} onClick={s.massChange}>실행 (F8)</GBtn>}>
       <div className="g-pad">
         <div className="g-sel-screen">
-          <GField label="구매 문서" value={s.numbers.po} w={100} lw={140} />
-          <GField label="테이블 / 필드" value="EKKO – ZTERM 지급 조건" w={220} lw={140} />
-          <GField label="새 값" value="0003" w={60} lw={140} help="paymentTerms" />
+          <GField open={!s.massChanged} label="구매 문서" value={s.numbers.po} w={100} lw={140} />
+          <GField open={!s.massChanged} label="테이블 / 필드" value="EKKO – ZTERM 지급 조건" w={220} lw={140} />
+          <GField open={!s.massChanged} label="새 값" value="0003" w={60} lw={140} help="paymentTerms" />
         </div>
-        {s.massChanged && <div className="g-ok-box">구매 문서 1건이 변경되었습니다 (지급 조건 0003)</div>}
+        {s.massChanged && <GStatus>구매 문서 1건이 변경되었습니다 (지급 조건 0003)</GStatus>}
       </div>
     </GuiWindow>
   );
@@ -364,8 +332,7 @@ export function MonitorF({ step }: StepProps) {
   const rows = useAcctRows();
   return (
     <FioriShell title="계정 지정별 구매 오더 품목" role={step.role}>
-      <PageHeader title="계정 지정별 구매 오더 품목" subtitle="Purchase Order Items by Account Assignment (F2420)" />
-      <FilterBar fields={[{ label: '계정 지정 범주', value: <FVal v="K 코스트 센터" /> }, { label: '코스트 센터', value: <FVal v={`${rows.map((r) => r.cc).filter((v, i, a) => a.indexOf(v) === i).join(', ')}`} /> }, { label: '공급업체', value: <FVal v={SUPPLIER.no} /> }]} />
+      <FilterBar search fields={[{ label: '계정 지정 범주', value: <FVal v="K 코스트 센터" /> }, { label: '코스트 센터', value: <FVal v={`${rows.map((r) => r.cc).filter((v, i, a) => a.indexOf(v) === i).join(', ')}`} /> }, { label: '공급업체', value: <FVal v={SUPPLIER.no} /> }]} />
       <div className="f-page-body">
         <FTable title="구매 오더 품목" count={rows.length} rowKey={(r) => r.k} rows={rows} nav columns={[
           { key: 'po', label: '구매 오더 / 품목', render: (r) => `${s.numbers.po} / ${r.item}` },
@@ -388,7 +355,7 @@ export function MonitorG({ step }: StepProps) {
   return (
     <GuiWindow title="계정 지정별 구매 문서" tcode={step.tcode} role={step.role} appToolbar={<><GBtn>상세 정보</GBtn><GBtn>합계</GBtn></>}>
       <div className="g-pad">
-        <GTable minRows={4} rows={rows} rowKey={(r) => r.k} columns={[
+        <GTable alv rows={rows} rowKey={(r) => r.k} columns={[
           { key: 'po', label: '구매 문서', w: 100, render: () => s.numbers.po },
           { key: 'i', label: '품목', w: 40, render: (r) => r.item },
           { key: 'a', label: 'A', w: 25, render: () => 'K' },
@@ -422,7 +389,7 @@ export function SlipF({ step }: StepProps) {
 export function SlipG({ step }: StepProps) {
   const s = useBnx();
   const journal = useJournal('gr');
-  return <MatDocGui step={step} doc={s.gr!} items={s.po!.items} journal={journal} slip={<GrSlipDoc doc={s.gr!} items={s.po!.items} po={s.numbers.po} supplier={SUPPLIER} />} />;
+  return <MatDocGui step={step} doc={s.gr!} items={s.po!.items} po={s.numbers.po} supplier={SUP} journal={journal} slip={<GrSlipDoc doc={s.gr!} items={s.po!.items} po={s.numbers.po} supplier={SUPPLIER} />} />;
 }
 
 /* ============================================================ 9 Invoice · 10 Release blocked invoice */
@@ -470,7 +437,7 @@ export function ReleaseG({ step }: StepProps) {
   const inv = s.invoice!;
   return (
     <GuiWindow title="차단된 송장 릴리스" tcode={step.tcode} role={step.role}
-      appToolbar={<GBtn disabled={!inv.blocked} onClick={s.releaseInvoice}>✔ 릴리스</GBtn>}>
+      appToolbar={<GBtn disabled={!inv.blocked} onClick={s.releaseInvoice}>릴리스</GBtn>}>
       <div className="g-pad">
         <GTable minRows={3} rows={[inv]} rowKey={(i) => i.doc} selected={inv.blocked ? [inv.doc] : []} columns={[
           { key: 'd', label: '송장 전표', w: 100, render: (i) => i.doc },
@@ -479,9 +446,9 @@ export function ReleaseG({ step }: StepProps) {
           { key: 'a', label: '금액', w: 90, align: 'right', render: (i) => fmtNum(i.amount) },
           { key: 'r', label: '보류 사유', w: 120, render: (i) => (i.blocked ? 'M 수동 보류' : '–') },
           { key: 's', label: '상태', w: 90, render: (i) => (i.blocked ? '보류' : '릴리스됨') },
-          { key: 'dt', label: '전기 일자', w: 90, render: (i) => fmtDate(i.date, c.dateFormat) },
+          { key: 'dt', label: '전기일', w: 90, render: (i) => fmtDate(i.date, c.dateFormat) },
         ]} />
-        {s.released && <div className="g-ok-box">송장 {inv.doc}{pc(inv.doc, '이')} 릴리스되었습니다</div>}
+        {s.released && <GStatus>송장 {inv.doc}{pc(inv.doc, '이')} 릴리스되었습니다</GStatus>}
       </div>
     </GuiWindow>
   );

@@ -36,8 +36,8 @@ export const [rfqF, rfqG] = pair(() => {
     ],
     footer: true, done: d('rfq'), doneMsg: `RFQ ${jo(n.rfq, '이')} 게시되었습니다 – 자동 승인 워크플로를 거쳐 두 공급업체에 이메일로 발송되었습니다.`,
     actions: [
-      { label: '저장', gui: '💾 저장', disabled: saved, onClick: () => s.setVal('saved', true), toast: `RFQ ${n.rfq} 저장` },
-      { label: '게시', gui: '📤 게시', disabled: !saved || d('rfq'), onClick: () => s.mark('rfq'), toast: '게시 완료' },
+      { label: '저장', gui: '저장', disabled: saved, onClick: () => s.setVal('saved', true), toast: `RFQ ${n.rfq} 저장` },
+      { label: '게시', gui: '게시', disabled: !saved || d('rfq'), onClick: () => s.mark('rfq'), toast: '게시 완료' },
     ],
   };
 });
@@ -62,8 +62,8 @@ export const [quotesF, quotesG] = pair(() => {
     tables: [{ title: '입찰자 · 견적', rows: BIDDERS, rowKey: (r) => r.no, cols: qCols(c.currency, n, entered) }],
     done: d('quotes'), doneMsg: '두 공급업체의 견적이 입력·제출되었습니다 – 이제 비교할 수 있습니다.',
     actions: [
-      { label: `견적 생성·제출 (${BIDDERS[0].no})`, gui: `💾 견적 ${BIDDERS[0].no}`, disabled: q1, onClick: () => s.setVal('q1', true), toast: `견적 ${n.q1} 제출` },
-      { label: `견적 생성·제출 (${BIDDERS[1].no})`, gui: `💾 견적 ${BIDDERS[1].no}`, disabled: !q1 || q2, onClick: () => s.mark('quotes'), toast: `견적 ${n.q2} 제출` },
+      { label: `견적 생성·제출 (${BIDDERS[0].no})`, gui: `견적 ${BIDDERS[0].no}`, disabled: q1, onClick: () => s.setVal('q1', true), toast: `견적 ${n.q1} 제출` },
+      { label: `견적 생성·제출 (${BIDDERS[1].no})`, gui: `견적 ${BIDDERS[1].no}`, disabled: !q1 || q2, onClick: () => s.mark('quotes'), toast: `견적 ${n.q2} 제출` },
     ],
   };
 });
@@ -85,10 +85,10 @@ export const [awardF, awardG] = pair(() => {
     tables: [{ title: '견적 비교', rows: BIDDERS, rowKey: (r) => r.no, cols: [
       ...qCols(c.currency, n, () => true).slice(0, 4),
       { key: 'b', label: '평가', w: 110, render: (r) => (r === BEST ? <>★ 최저가 품목<Help k="award" /></> : '') },
-      { key: 'a', label: '낙찰', w: 70, render: (r) => (d('award') && r === BEST ? '✔ 낙찰' : '') },
+      { key: 'a', label: '낙찰', w: 70, render: (r) => (d('award') && r === BEST ? '낙찰' : '') },
     ] }],
     done: d('award'), doneMsg: `견적 ${jo(n.q1, '이')} 낙찰되었습니다 (자동 승인 워크플로). 다른 견적은 거절 처리됩니다.`,
-    actions: [{ label: '낙찰', gui: '🏆 낙찰', disabled: d('award'), onClick: () => s.mark('award'), toast: '낙찰 완료' }],
+    actions: [{ label: '낙찰', gui: '낙찰', disabled: d('award'), onClick: () => s.mark('award'), toast: '낙찰 완료' }],
   };
 });
 
@@ -103,7 +103,7 @@ export const [followonF, followonG] = pair(() => {
       { key: 'p', label: '계약 단가', w: 90, align: 'right', render: () => fmtAmt(BEST.price, c.currency) },
     ] }],
     footer: true, done: d('followon'), doneMsg: `구매 계약 ${jo(n.contract, '이')} 견적 ${jo(n.q1, '을')} 참조해 생성되었습니다 – 이후 발주는 계약 단가로 처리됩니다.`,
-    actions: [{ label: '구매 계약 생성', gui: '📄 계약 생성', disabled: d('followon'), onClick: () => s.mark('followon'), toast: `계약 ${n.contract}` }],
+    actions: [{ label: '구매 계약 생성', gui: '계약 생성', disabled: d('followon'), onClick: () => s.mark('followon'), toast: `계약 ${n.contract}` }],
   };
 });
 
@@ -118,6 +118,6 @@ export const [situationF, situationG] = pair(() => {
     ] }],
     warn: d('situation') ? undefined : '조건: 입찰 비율 50% 미만 · 마감까지 30일 미만 → 구매 그룹 001 담당자에게 알림',
     done: d('situation'), doneMsg: '상황이 해결됨으로 닫혔습니다 – 같은 RFQ에 대해 다시 알림이 오지 않습니다.',
-    actions: [{ label: '해제 (해결됨)', gui: '✔ 해제', disabled: d('situation'), onClick: () => s.mark('situation'), toast: '상황 해제' }],
+    actions: [{ label: '해제 (해결됨)', gui: '해제', disabled: d('situation'), onClick: () => s.mark('situation'), toast: '상황 해제' }],
   };
 });

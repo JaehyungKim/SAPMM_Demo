@@ -19,7 +19,7 @@ function useRuntime(): Runtime {
     summary: [
       { label: 'PR', value: s.numbers.prNumber },
       { label: 'PO', value: s.poStatus === 'None' ? '–' : s.numbers.poNumber },
-      { label: '자재 전표', value: s.grDocs[0]?.docNo ?? '–' },
+      { label: '자재 문서', value: s.grDocs[0]?.docNo ?? '–' },
       { label: '송장', value: s.invoice ? s.numbers.invoiceDocNumber : '–' },
       { label: '순 금액', value: fmtAmt(netValue(s.config), s.config.currency) },
     ],

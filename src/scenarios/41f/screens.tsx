@@ -25,7 +25,7 @@ export const [inforecordF, inforecordG] = pair(() => {
       { label: '순 가격', value: `${fmtAmt(PRICE, c.currency)} / ${UNIT}`, help: 'infoRecord' },
     ],
     footer: true, done: d('inforecord'), doneMsg: `구매 정보 레코드 ${jo(n.info, '이')} 저장되었습니다 – 파이프라인 출고 시 이 가격으로 공급업체 채무가 계산됩니다.`,
-    actions: [{ label: '저장', gui: '💾 저장', disabled: d('inforecord'), onClick: () => s.mark('inforecord'), toast: `정보 레코드 ${n.info}` }],
+    actions: [{ label: '저장', gui: '저장', disabled: d('inforecord'), onClick: () => s.mark('inforecord'), toast: `정보 레코드 ${n.info}` }],
   };
 });
 
@@ -43,8 +43,8 @@ export const [consumeF, consumeG] = pair(() => {
       { key: 'q', label: '수량', w: 80, align: 'right', render: (r) => `${r.qty} ${r.unit}` }, { key: 'v', label: '금액', w: 90, align: 'right', render: () => fmtAmt(VALUE, c.currency) },
       { key: 'ok', label: '품목 OK', w: 60, render: () => '✓' },
     ] }],
-    footer: true, done: d('consume'), doneMsg: `자재 전표 ${jo(n.md, '이')} 전기되었습니다 – 재고 없이 바로 비용이 되고, 공급업체 ${SUP.no}에 대한 파이프라인 채무가 쌓였습니다.`,
-    actions: [{ label: '전기', gui: '전기', disabled: d('consume'), onClick: () => s.mark('consume'), toast: `자재 전표 ${n.md}` }],
+    footer: true, done: d('consume'), doneMsg: `자재 문서 ${jo(n.md, '이')} 전기되었습니다 – 재고 없이 바로 비용이 되고, 공급업체 ${SUP.no}에 대한 파이프라인 채무가 쌓였습니다.`,
+    actions: [{ label: '전기', gui: '전기', disabled: d('consume'), onClick: () => s.mark('consume'), toast: `자재 문서 ${n.md}` }],
     extra: d('consume') ? <JournalTable lines={[
       { acc: GL, text: '소모성 비용 (파이프라인)', dc: '차변', amt: VALUE, cc: CC },
       { acc: '21000000', text: `파이프라인 채무 – 공급업체 ${SUP.no}`, dc: '대변', amt: VALUE },
@@ -60,14 +60,14 @@ export const [settleF, settleG] = pair(() => {
     fields: [
       { label: '작업 템플릿', value: 'Logistic Consignment and Pipeline Settlement' }, { label: '즉시 시작', value: '☑' },
       { label: '회사 코드 / 플랜트', value: `${c.companyCode} / ${c.plant}` }, { label: '공급업체 / 자재', value: `${SUP.no} / ${MAT}` },
-      { label: '자재 전표', value: n.md }, { label: '위탁 / 파이프라인', value: '☐ / ☑', help: 'pipelineSettle' },
+      { label: '자재 문서', value: n.md }, { label: '위탁 / 파이프라인', value: '☐ / ☑', help: 'pipelineSettle' },
       { label: '미정산 출고만', value: '☑' }, { label: '세금 기준일', value: fmtDate(todayIso(), c.dateFormat) },
     ],
     info: checked && !d('settle') ? '점검 완료: 작업을 예약할 수 있습니다 (You can go ahead and schedule the job).' : undefined,
     footer: true, done: d('settle'), doneMsg: `작업 ${jo(n.job, '이')} 예약·완료되었습니다 – 정산 문서 ${n.inv}, 회계 전표 ${n.invFi} (${fmtAmt(VALUE, c.currency)}).`,
     actions: [
-      { label: '점검', gui: '✔ 점검', disabled: checked, onClick: () => s.setVal('checked', true) },
-      { label: '정산 예약', gui: '▶ 예약', disabled: !checked || d('settle'), onClick: () => s.mark('settle'), toast: `작업 ${n.job}` },
+      { label: '점검', gui: '점검', disabled: checked, onClick: () => s.setVal('checked', true) },
+      { label: '정산 예약', gui: '예약', disabled: !checked || d('settle'), onClick: () => s.mark('settle'), toast: `작업 ${n.job}` },
     ],
   };
 });
@@ -78,7 +78,7 @@ export const [resultF, resultG] = pair(() => {
     app: '공급업체 송장 작업 예약 - 고급', appId: 'F1683', title: `작업 ${n.job} – 결과`, gtitle: `정산 로그: 작업 ${n.job}`,
     status: ['Positive', '완료'],
     tables: [{ title: '문서 (ID, 결과)', rows: [{ k: '1' }], rowKey: (r) => r.k, cols: [
-      { key: 'md', label: '자재 전표', w: 100, render: () => n.md }, { key: 'i', label: '정산 문서', w: 100, render: () => n.inv },
+      { key: 'md', label: '자재 문서', w: 100, render: () => n.md }, { key: 'i', label: '정산 문서', w: 100, render: () => n.inv },
       { key: 'f', label: '회계 전표', w: 100, render: () => n.invFi }, { key: 'v', label: '금액', w: 90, align: 'right', render: () => fmtAmt(VALUE, c.currency) },
     ] }],
     info: '정기적으로 작업을 예약하면 파이프라인 사용량이 공급업체 송장 없이 자동으로 정산됩니다 (Evaluated Settlement).',

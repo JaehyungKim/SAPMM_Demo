@@ -176,7 +176,7 @@ export const useBmd = create<BmdState>()(
       postGR: (dn, qty) => {
         const n = get().numbers;
         set({ gr: { docNo: n.gr, fiDocNo: n.grFi, date: todayIso(), dn, qty } });
-        msg(`자재 전표 ${jo(n.gr, '이')} 전기되었습니다`);
+        msg(`자재 문서 ${jo(n.gr, '이')} 전기되었습니다`);
       },
 
       postInvoice: (ref, amount) => {
@@ -217,7 +217,7 @@ export const useBmd = create<BmdState>()(
         const gr = get().gr;
         if (!gr || get().ext.reverse) return;
         set({ gr: { ...gr, qty: { ...gr.qty, [REVERSAL.item]: (gr.qty[REVERSAL.item] ?? 0) - REVERSAL.qty } }, ext: { ...get().ext, reverse: todayIso() } });
-        msg(`자재 전표 ${jo(get().numbers.revDoc, '이')} 전기되었습니다 (102 역분개)`);
+        msg(`자재 문서 ${jo(get().numbers.revDoc, '이')} 전기되었습니다 (102 역분개)`);
       },
 
       meets: (r) => {

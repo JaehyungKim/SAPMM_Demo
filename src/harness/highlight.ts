@@ -6,20 +6,21 @@ import { useEffect, useState } from 'react';
 import type { ViewMode } from '../store';
 import type { GuideAction } from './guide';
 
-const CLICKABLE = 'button, .lp-tile, .f-link, .g-tree-row, .inbox-item, .alp-kpi, tr.is-clickable';
+const CLICKABLE = 'button, .lp-tile, .f-link, .g-tree-row, .inbox-item, tr.is-clickable';
 const CLS = { current: 'guide-target', hover: 'guide-hover' } as const;
 
 const norm = (t: string | null) => (t ?? '').replace(/\s+/g, ' ').trim();
 const paneOf = (mode: ViewMode) => document.querySelector(`.stage-pane[data-mode="${mode}"]`);
 const openDialog = (root: Element) => root.querySelector('ui5-dialog[open]');
 
-/** Exact text match first, otherwise the smallest visible clickable element containing the text. */
+/** Exact text (or aria-label) match first, otherwise the smallest visible clickable element containing the text. */
 export function findTarget(mode: ViewMode, text: string, within?: Element | null): HTMLElement | null {
   const root = within ?? paneOf(mode);
   if (!root) return null;
   const all = Array.from(root.querySelectorAll<HTMLElement>(CLICKABLE)).filter((el) => el.getClientRects().length > 0);
   const want = norm(text);
-  const exact = all.find((el) => norm(el.textContent) === want);
+  const hits = all.filter((el) => norm(el.textContent) === want || el.getAttribute('aria-label') === want);
+  const exact = hits.find((el) => !(el as HTMLButtonElement).disabled) ?? hits[0];
   if (exact) return exact;
   const partial = all.filter((el) => norm(el.textContent).includes(want));
   partial.sort((a, b) => norm(a.textContent).length - norm(b.textContent).length);

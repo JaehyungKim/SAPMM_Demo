@@ -41,7 +41,7 @@ export const [createF, createG] = pair(() => {
       { key: 'tq', label: '목표 수량', w: 90, align: 'right', render: () => fmtNum(TARGET) }, { key: 'p', label: '순 가격', w: 80, align: 'right', render: (r) => fmtAmt(r.price, c.currency) },
     ] }],
     footer: true, done: d('create'), doneMsg: `납품 일정 계약 ${jo(n.sa, '이')} 생성되었습니다 (목표 ${fmtNum(TARGET)} PC, ${fmtAmt(PRICE, c.currency)}/PC).`,
-    actions: [{ label: '생성', gui: '💾 저장', disabled: d('create'), onClick: () => s.mark('create'), toast: `계약 ${n.sa}` }],
+    actions: [{ label: '생성', gui: '저장', disabled: d('create'), onClick: () => s.mark('create'), toast: `계약 ${n.sa}` }],
   };
 });
 
@@ -55,7 +55,7 @@ export const [massF, massG] = pair(() => {
       { key: 't', label: '초과 납품 허용', w: 100, render: () => (d('mass') ? '10 %' : '0 %') },
     ] }],
     done: d('mass'), doneMsg: `일괄 변경 작업 ${jo(n.job, '이')} 완료되었습니다.`,
-    actions: [{ label: '일괄 변경 적용', gui: '▶ 실행 (F8)', disabled: d('mass'), onClick: () => s.mark('mass'), toast: `작업 ${n.job}` }],
+    actions: [{ label: '일괄 변경 적용', gui: '실행 (F8)', disabled: d('mass'), onClick: () => s.mark('mass'), toast: `작업 ${n.job}` }],
   };
 });
 
@@ -67,7 +67,7 @@ export const [scheduleF, scheduleG] = pair(() => {
     fields: [{ label: '자재', value: `${MAT} ${MAT_TX}` }, { label: '공급업체', value: SUPT }, { label: '누적 수량', value: d('schedule') ? fmtNum(LINES.length * LINE_QTY) : '0' }],
     tables: [{ title: '납품 일정 라인', rows: d('schedule') ? linesOf(c.dateFormat, d) : [], rowKey: (r) => r.no, empty: "'라인 생성'을 누르면 주간 일정 라인이 입력됩니다", cols: lineCols }],
     done: d('schedule'), doneMsg: <>일정 라인 {LINES.length}개가 저장되었습니다.<Help k="scheduleLine" /></>,
-    actions: [{ label: '라인 생성 및 저장', gui: '💾 저장', disabled: d('schedule'), onClick: () => s.mark('schedule'), toast: '일정 라인 저장' }],
+    actions: [{ label: '라인 생성 및 저장', gui: '저장', disabled: d('schedule'), onClick: () => s.mark('schedule'), toast: '일정 라인 저장' }],
   };
 });
 
@@ -82,7 +82,7 @@ export const [quotaF, quotaG] = pair(() => {
       { key: 'p', label: '단가', w: 70, align: 'right', render: (r) => r.price.toFixed(2) }, { key: 'q', label: '쿼터 %', w: 60, align: 'right', render: (r) => `${r.pct} %` },
     ] }],
     done: d('quota'), doneMsg: `쿼터 배분 ${jo(n.quota, '이')} 저장되었습니다 – MRP가 소요량을 60/40으로 나눠 공급원을 결정합니다.`,
-    actions: [{ label: '저장', gui: '💾 저장', disabled: d('quota'), onClick: () => s.mark('quota'), toast: '쿼터 저장' }],
+    actions: [{ label: '저장', gui: '저장', disabled: d('quota'), onClick: () => s.mark('quota'), toast: '쿼터 저장' }],
   };
 });
 
@@ -93,7 +93,7 @@ export const [mrpF, mrpG] = pair(() => {
     fields: [{ label: '자재', value: MAT }, { label: '플랜트', value: c.plant }, { label: '계획 독립 소요', value: `${fmtNum(LINE_QTY)} PC / 주` }, { label: '일정 라인 생성', value: '3 납품 일정 라인' }],
     tables: [{ title: 'MRP 결과', rows: d('mrp') ? linesOf(c.dateFormat, d) : [], rowKey: (r) => r.no, empty: 'MRP를 실행하면 소요량에 맞춰 납품 일정 라인이 생성됩니다', cols: lineCols }],
     done: d('mrp'), doneMsg: 'MRP가 계획 독립 소요를 반영해 납품 일정 라인을 자동 생성·조정했습니다.',
-    actions: [{ label: '실행', gui: '▶ 실행', disabled: d('mrp'), onClick: () => s.mark('mrp'), toast: 'MRP 완료' }],
+    actions: [{ label: '실행', gui: '실행', disabled: d('mrp'), onClick: () => s.mark('mrp'), toast: 'MRP 완료' }],
   };
 });
 
@@ -104,7 +104,7 @@ export const [releaseF, releaseG] = pair(() => {
     fields: [{ label: '납품 일정 계약', value: n.sa }, { label: '릴리스 유형', value: 'FRC 예측 일정 + JIT 확정 일정', help: 'releaseType' }, { label: '테스트 실행', value: '☐' }],
     tables: [{ title: '릴리스 대상 일정 라인', rows: linesOf(c.dateFormat, d), rowKey: (r) => r.no, cols: lineCols }],
     done: d('release'), doneMsg: `릴리스 ${jo(n.rel, '이')} 생성되었습니다 – 이번 주 라인은 JIT(확정), 이후는 FRC(예측)로 공급업체에 전달됩니다.`,
-    actions: [{ label: '릴리스 생성', gui: '▶ 실행 (F8)', disabled: d('release'), onClick: () => s.mark('release'), toast: `릴리스 ${n.rel}` }],
+    actions: [{ label: '릴리스 생성', gui: '실행 (F8)', disabled: d('release'), onClick: () => s.mark('release'), toast: `릴리스 ${n.rel}` }],
   };
 });
 
@@ -139,14 +139,14 @@ export const [coverageF, coverageG] = pair(() => {
 export const [grF, grG] = pair(() => {
   const { s, n, d, c } = use();
   return {
-    app: '구매 문서 기준 입고 전기', appId: 'F0843', title: `납품 일정 계약 ${n.sa}`, gtitle: `입고 납품 일정 계약 ${n.sa}`,
+    app: '구매 문서의 입고 전기', appId: 'F0843', title: `납품 일정 계약 ${n.sa}`, gtitle: `입고 납품 일정 계약 ${n.sa}`,
     fields: [{ label: '구매 문서', value: n.sa }, { label: '공급업체', value: SUPT }, { label: '납품서', value: `LS-${n.sa.slice(-4)}`, help: 'deliveryNote' }, { label: '이동 유형', value: '101', help: 'movementType' }],
     tables: [{ title: '품목 (이번 주 JIT 라인)', rows: [itemRow], rowKey: (r) => r.item, cols: [
       { key: 'm', label: '자재', w: 70, render: (r) => r.material }, { key: 'q', label: '수량', w: 80, align: 'right', render: (r) => `${fmtNum(r.qty)} PC` },
-      { key: 's', label: '저장 위치', w: 70, render: () => c.storageLocation }, { key: 'v', label: '금액', w: 90, align: 'right', render: () => fmtAmt(GR_VALUE, c.currency) },
+      { key: 's', label: '저장 장소', w: 70, render: () => c.storageLocation }, { key: 'v', label: '금액', w: 90, align: 'right', render: () => fmtAmt(GR_VALUE, c.currency) },
     ] }],
-    footer: true, done: d('gr'), doneMsg: `자재 전표 ${jo(n.gr, '이')} 전기되었습니다 – 일정 라인 1의 입고 수량이 갱신되었습니다.`,
-    actions: [{ label: '전기', gui: '전기', disabled: d('gr'), onClick: () => s.mark('gr'), toast: `자재 전표 ${n.gr}` }],
+    footer: true, done: d('gr'), doneMsg: `자재 문서 ${jo(n.gr, '이')} 전기되었습니다 – 일정 라인 1의 입고 수량이 갱신되었습니다.`,
+    actions: [{ label: '전기', gui: '전기', disabled: d('gr'), onClick: () => s.mark('gr'), toast: `자재 문서 ${n.gr}` }],
     extra: d('gr') ? <JournalTable lines={[{ acc: c.glInventory, text: `재고 ${MAT}`, dc: '차변', amt: GR_VALUE }, { acc: c.glGrir, text: 'GR/IR 청산', dc: '대변', amt: GR_VALUE }]} /> : undefined,
   };
 });
@@ -155,17 +155,17 @@ export const [invoiceF, invoiceG] = pair(() => {
   const { s, n, d, c } = use();
   const added = !!s.vals.invAdded || d('invoice');
   return {
-    app: '공급업체 송장 생성', appId: 'F0859', title: d('invoice') ? `공급업체 송장 ${n.inv}` : '공급업체 송장 생성', gtitle: `수신 송장 입력: 회사 코드 ${c.companyCode}`,
+    app: '공급업체 송장 생성', appId: 'F0859', title: d('invoice') ? `공급업체 송장 ${n.inv}` : '공급업체 송장 생성', gtitle: `수령 송장 입력: 회사 코드 ${c.companyCode}`,
     kpis: [{ label: '총 금액', value: fmtAmt(GR_VALUE, c.currency) }, { label: '잔액', value: fmtAmt(added ? 0 : GR_VALUE, c.currency) }],
     fields: [{ label: '송장 발행처', value: SUPT }, { label: '참조', value: `INV-${n.sa.slice(-4)}`, help: 'reference' }, { label: '구매 문서 참조', value: n.sa }],
-    tables: [{ title: '송장 품목', rows: added ? [itemRow] : [], rowKey: (r) => r.item, empty: "납품 일정 계약을 '추가'하면 입고된 수량이 제안됩니다", cols: [
+    tables: [{ title: '송장 품목', rows: added ? [itemRow] : [], rowKey: (r) => r.item, empty: "납품 일정 계약을 '모두 지정'하면 입고된 수량이 제안됩니다", cols: [
       { key: 'm', label: '자재', w: 70, render: (r) => r.material }, { key: 'q', label: '수량', w: 80, align: 'right', render: (r) => `${fmtNum(r.qty)} PC` },
       { key: 'p', label: '단가', w: 80, align: 'right', render: (r) => fmtAmt(r.price, c.currency) }, { key: 'v', label: '금액', w: 90, align: 'right', render: () => fmtAmt(GR_VALUE, c.currency) },
     ] }],
     done: d('invoice'), doneMsg: `공급업체 송장 ${n.inv}(회계 전표 ${n.invFi})${pc(n.inv, '이')} 전기되었습니다.`,
     actions: [
-      { label: '추가', gui: '↵ 적용', disabled: added, onClick: () => s.setVal('invAdded', true) },
-      { label: '전기', gui: '💾 전기', disabled: !added || d('invoice'), onClick: () => s.mark('invoice'), toast: `송장 ${n.inv}` },
+      { label: '모두 지정', gui: '적용', disabled: added, onClick: () => s.setVal('invAdded', true) },
+      { label: '전기', gui: '전기', disabled: !added || d('invoice'), onClick: () => s.mark('invoice'), toast: `송장 ${n.inv}` },
     ],
   };
 });

@@ -31,7 +31,7 @@ export const [weightingF, weightingG] = pair(() => {
       { key: 'w', label: '가중치', w: 80, align: 'right', render: (r) => `${r.w} %` },
     ] }],
     footer: true, done: d('weighting'), doneMsg: '가중치와 점수 규칙이 저장되었습니다 – 이제 PO·입고·송장 데이터로 운영 점수가 자동 계산됩니다.',
-    actions: [{ label: '저장', gui: '💾 저장', disabled: d('weighting'), onClick: () => s.mark('weighting'), toast: '가중치 저장' }],
+    actions: [{ label: '저장', gui: '저장', disabled: d('weighting'), onClick: () => s.mark('weighting'), toast: '가중치 저장' }],
   };
 });
 
@@ -49,7 +49,7 @@ export const [opevalF, opevalG] = pair(() => {
       { key: 'o', label: '운영 점수', w: 80, align: 'right', render: (r) => <b>{opScore(r, r.no === OPS[1].no ? adj : 0)}</b> },
     ] }],
     info: s.vals.trend ? '추세: 최근 6개월 운영 점수가 안정적으로 유지되고 있습니다 (PO 품목 128건 · PO 41건).' : '차원을 바꿔 추세·구매 그룹·자재 그룹별로 볼 수 있습니다.',
-    actions: [{ label: '차원: 추세', gui: '📈 추세', disabled: !!s.vals.trend, onClick: () => s.setVal('trend', true) }],
+    actions: [{ label: '차원: 추세', gui: '추세', disabled: !!s.vals.trend, onClick: () => s.setVal('trend', true) }],
   };
 });
 
@@ -61,7 +61,7 @@ export const [adjustF, adjustG] = pair(() => {
     fields: [{ label: '공급업체', value: `${o.name} (${o.no})` }, { label: '기준', value: '시간 (납기)' }, { label: '현재 점수', value: String(o.time) },
       { label: '새 점수', value: String(o.time + 10) }, { label: '설명', value: '공장 휴무로 인한 지연 – 공급업체 귀책 아님' }],
     footer: true, done: d('adjust'), doneMsg: `${o.name}의 시간 점수가 ${o.time} → ${o.time + 10}으로 조정되었습니다 (사유 기록됨).`,
-    actions: [{ label: '확인', gui: '💾 저장', disabled: d('adjust'), onClick: () => s.mark('adjust'), toast: '점수 조정' }],
+    actions: [{ label: '확인', gui: '저장', disabled: d('adjust'), onClick: () => s.mark('adjust'), toast: '점수 조정' }],
   };
 });
 
@@ -78,8 +78,8 @@ export const [questionnaireF, questionnaireG] = pair(() => {
     ] }],
     footer: true, done: d('questionnaire'), doneMsg: `설문지 ${jo(n.quest, '이')} 릴리스되었습니다 – 평가 템플릿에 사용할 수 있습니다.`,
     actions: [
-      { label: '저장', gui: '💾 저장', disabled: saved, onClick: () => s.setVal('qSaved', true), toast: '설문지 저장' },
-      { label: '릴리스', gui: '📤 릴리스', disabled: !saved || d('questionnaire'), onClick: () => s.mark('questionnaire'), toast: '릴리스' },
+      { label: '저장', gui: '저장', disabled: saved, onClick: () => s.setVal('qSaved', true), toast: '설문지 저장' },
+      { label: '릴리스', gui: '릴리스', disabled: !saved || d('questionnaire'), onClick: () => s.mark('questionnaire'), toast: '릴리스' },
     ],
   };
 });
@@ -96,7 +96,7 @@ export const [requestF, requestG] = pair(() => {
       { label: '평가 요청 이름', value: `분기 평가 ${SUP.no}` },
     ],
     footer: true, done: d('request'), doneMsg: `평가 요청 ${jo(n.req, '이')} 제출되었습니다 – 평가자에게 이메일과 작업이 전달되었습니다.`,
-    actions: [{ label: '평가 요청 제출', gui: '📤 요청 제출', disabled: d('request'), onClick: () => s.mark('request'), toast: `요청 ${n.req}` }],
+    actions: [{ label: '평가 요청 제출', gui: '요청 제출', disabled: d('request'), onClick: () => s.mark('request'), toast: `요청 ${n.req}` }],
   };
 });
 
@@ -112,7 +112,7 @@ export const [respondF, respondG] = pair(() => {
       { key: 's', label: '점수', w: 60, align: 'right', render: (r) => r.score },
     ] }],
     footer: true, done: d('respond'), doneMsg: `평가 응답이 제출되었습니다 – 설문 점수 ${QUEST_SCORE}점.`,
-    actions: [{ label: '제출', gui: '📤 제출', disabled: d('respond'), onClick: () => s.mark('respond'), toast: '응답 제출' }],
+    actions: [{ label: '제출', gui: '제출', disabled: d('respond'), onClick: () => s.mark('respond'), toast: '응답 제출' }],
   };
 });
 
@@ -153,6 +153,6 @@ export const [outputF, outputG] = pair(() => {
     app: '공급업체 평가 점수 출력', appId: 'F5061', title: '활성 점수 생성 및 발송', gtitle: '공급업체 평가 점수 출력',
     fields: [{ label: '공급업체', value: SUPT }, { label: '평가 기간', value: `${fmtDate(addDays(todayIso(), -365), c.dateFormat)} ~ ${fmtDate(todayIso(), c.dateFormat)}` }, { label: '통화', value: c.currency }, { label: '출력 채널', value: '이메일 · 인쇄' }],
     done: d('output'), doneMsg: `출력 ${jo(n.out, '이')} 공급업체 이메일로 발송되었습니다 – 공급업체와 개선 과제를 논의할 근거가 됩니다.`,
-    actions: [{ label: '활성 점수 생성·발송', gui: '📧 발송', disabled: d('output'), onClick: () => s.mark('output'), toast: '점수 발송' }],
+    actions: [{ label: '활성 점수 생성·발송', gui: '발송', disabled: d('output'), onClick: () => s.mark('output'), toast: '점수 발송' }],
   };
 });

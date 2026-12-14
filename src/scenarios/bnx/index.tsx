@@ -80,7 +80,7 @@ function useRuntime(): Runtime {
     summary: [
       { label: '구매 요청', value: s.pr === 'None' ? '–' : s.numbers.pr },
       { label: 'PO', value: s.po ? s.numbers.po : '–' },
-      { label: '자재 전표', value: s.gr?.docNo ?? '–' },
+      { label: '자재 문서', value: s.gr?.docNo ?? '–' },
       { label: '송장', value: s.invoice ? `${s.invoice.doc}${s.invoice.blocked ? ' (보류)' : ''}` : '–' },
       { label: '순 금액', value: fmtAmt(itemsValue(s.po?.items ?? [ITEM10]), cur) },
     ],
@@ -98,13 +98,14 @@ function useGuide(id: string): StepGuide {
   switch (id) {
     case 'launchpad': return {
       situation: `관리팀(코스트 센터 ${CC1})이 소모품이 떨어졌다고 알려 왔습니다. ${ROLE_KO.Purchaser} ${jo(ROLE_USER.Purchaser.name, '이')} 구매 요청부터 처리합니다.`,
-      fiori: [{ text: "'구매 요청 관리 - 전문가용' 타일 클릭", why: '자재 번호가 있는 소모품도, 텍스트로만 적는 품목도 같은 앱에서 요청합니다.', target: '구매 요청 관리 - 전문가용', done: false }],
+      fiori: [{ text: "'구매 요청 관리 - 프로페셔널' 타일 클릭", why: '자재 번호가 있는 소모품도, 텍스트로만 적는 품목도 같은 앱에서 요청합니다.', target: '구매 요청 관리 - 프로페셔널', done: false }],
       gui: [{ text: "'ME51N - 생성' 더블클릭", why: '구매 요청 생성 트랜잭션입니다.', target: 'ME51N - 생성', done: false }],
       value: '소모품 구매도 직접 자재와 같은 표준 프로세스를 탑니다.',
     };
     case 'pr': return {
       situation: `소모품 NS0001 ${ITEM10.qty}개가 필요합니다. 재고로 두지 않고 관리팀 비용(코스트 센터 ${CC1})으로 처리합니다.`,
       fiori: [
+        { text: "목록 도구 모음의 '생성' 클릭", why: '기존 요청 목록에서 새 구매 요청을 시작합니다.', target: '생성' },
         { text: "품목의 '계정 지정' K와 코스트 센터 설명", why: 'K = 코스트 센터. 입고하는 순간 재고가 아니라 비용으로 전기됩니다.' },
         { text: "'공급원' 열의 계약 확인", why: `자동 소스 결정이 계약 ${jo(s.numbers.contract, '을')} 찾아 단가 ${ITEM10.price} EUR를 적용했습니다.` },
         { text: "하단 '생성' 클릭", why: `구매 요청 ${jo(s.numbers.pr, '이')} 저장됩니다.`, target: '생성', done: s.pr !== 'None' },
@@ -114,20 +115,20 @@ function useGuide(id: string): StepGuide {
     };
     case 'workload': return GX(`구매 그룹 001 담당자가 휴가 중입니다. ${jo(ROLE_KO['Purchasing Manager'], '이')} 쌓인 요청을 다른 그룹에 배분합니다.`, [
       L('그룹별 미결 건수 설명', '어느 담당자에게 업무가 몰렸는지 한눈에 봅니다.'),
-      B('재배분', '↪ 재배정', `구매 요청 ${jo(s.numbers.pr, '을')} 구매 그룹 ${jo(PURCH_GROUP, '로')} 옮깁니다.`, !!s.ext.workload),
+      B('재배분', '재배정', `구매 요청 ${jo(s.numbers.pr, '을')} 구매 그룹 ${jo(PURCH_GROUP, '로')} 옮깁니다.`, !!s.ext.workload),
     ], '담당자 부재·업무 편중으로 인한 구매 지연을 막습니다.');
     case 'limit': return GX('사무실 수리처럼 정확한 내용·금액을 미리 알 수 없는 비용이 생길 수 있습니다.', [
       L('예상 금액과 전체 한도 설명', `예상 ${jo(fmtAmt(LIMIT_ITEM.expected, c.currency), '은')} 약정(commitment)으로, 전체 한도 ${jo(fmtAmt(LIMIT_ITEM.overall, c.currency), '은')} 송장 상한으로 쓰입니다.`),
-      B('Limit 품목 추가 및 저장', '💾 저장', `PO ${s.numbers.po}에 품목 ${jo(LIMIT_ITEM.item, '이')} 추가됩니다.`, !!s.ext.limit),
+      B('Limit 품목 추가 및 저장', '저장', `PO ${s.numbers.po}에 품목 ${jo(LIMIT_ITEM.item, '이')} 추가됩니다.`, !!s.ext.limit),
     ], '불확실한 비용도 PO로 통제하고 예산에 미리 반영합니다.');
     case 'reduce': return GX(`공급업체가 Limit 품목에 ${jo(fmtAmt(LIMIT_ITEM.billed, c.currency), '을')} 청구했습니다 – 한도 ${jo(fmtAmt(LIMIT_ITEM.overall, c.currency), '을')} 넘습니다.`, [
-      B('추가', '↵ 적용', 'PO의 Limit 품목이 제안되고 한도 초과가 표시됩니다.', !!s.ext.reduceAdded || !!s.ext.reduce),
+      B('모두 지정', '적용', 'PO의 Limit 품목이 제안되고 한도 초과가 표시됩니다.', !!s.ext.reduceAdded || !!s.ext.reduce),
       L('송장 축소 설명', '정확한 금액만 전기하고 차액은 시스템이 대변 메모로 자동 생성해 공급업체에 통지합니다.'),
-      B('전기', '💾 전기', `송장 ${jo(s.numbers.inv2, '와')} 대변 메모 ${jo(s.numbers.cm, '이')} 동시에 생성됩니다.`, !!s.ext.reduce),
+      B('전기', '전기', `송장 ${jo(s.numbers.inv2, '와')} 대변 메모 ${jo(s.numbers.cm, '이')} 동시에 생성됩니다.`, !!s.ext.reduce),
     ], '과다 청구를 지급 전에 바로잡고 공급업체와의 정산 근거를 남깁니다.');
     case 'invplan': return GX(`매달 같은 금액이 나가는 커피 머신 임대료(${fmtAmt(PLAN.monthly, c.currency)}/월)는 송장 계획으로 처리합니다.`, [
-      B('저장', '💾 저장', `송장 계획이 있는 PO ${jo(s.numbers.planPo, '이')} 생성되고 12개월 일정이 만들어집니다.`, !!s.ext.invplanPo || !!s.ext.invplan),
-      B('정산 실행', '▶ 정산 실행 (MRIS)', '정산일이 된 회차의 송장을 시스템이 자동 생성합니다(ERS).', !!s.ext.invplan),
+      B('저장', '저장', `송장 계획이 있는 PO ${jo(s.numbers.planPo, '이')} 생성되고 12개월 일정이 만들어집니다.`, !!s.ext.invplanPo || !!s.ext.invplan),
+      B('정산 실행', '정산 실행 (MRIS)', '정산일이 된 회차의 송장을 시스템이 자동 생성합니다(ERS).', !!s.ext.invplan),
     ], '정기 지급을 공급업체 송장 없이 자동화해 처리 비용을 줄입니다.');
     case 'po': return {
       situation: `구매 요청 ${s.numbers.pr}에 공급원(계약)이 이미 지정되어 있어 바로 발주할 수 있습니다.`,
@@ -146,7 +147,7 @@ function useGuide(id: string): StepGuide {
         { text: "다중 계정 지정 20/80 확인 후 '오더' 클릭", why: '한 품목의 비용을 여러 코스트 센터에 비율로 나눕니다. 입고·송장 시 비용도 같은 비율로 전기됩니다.', target: '오더', done: added },
       ],
       gui: [
-        { text: "'＋ 품목 추가' 클릭", why: 'ME22N에서 텍스트 품목과 다중 계정 지정을 추가합니다.', target: '＋ 품목 추가', done: added },
+        { text: "'품목 추가' 클릭", why: 'ME22N에서 텍스트 품목과 다중 계정 지정을 추가합니다.', target: '품목 추가', done: added },
         { text: "'저장' 클릭", why: 'PO가 변경됩니다.', target: '저장', done: added },
       ],
       value: '공용 비용도 한 장의 PO로 처리하면서 부서별 비용 배분이 정확히 이뤄집니다.',
@@ -157,7 +158,7 @@ function useGuide(id: string): StepGuide {
         { text: "데모 PO가 선택된 상태에서 '일괄 편집' 클릭", why: '여러 PO를 한 번에 바꿀 수 있습니다. 헤더·품목·파트너 필드를 고를 수 있습니다.', target: '일괄 편집', done: s.massChanged },
         { text: "지급 조건 0003 선택 후 '일괄 변경 적용'", why: '백그라운드 작업으로 실행되고 결과는 작업 모니터에 남습니다.', target: '일괄 변경 적용', done: s.massChanged },
       ],
-      gui: [{ text: "'▶ 실행 (F8)' 클릭", why: 'MEMASSPO로 필드 값을 일괄 교체합니다.', target: '▶ 실행 (F8)', done: s.massChanged }],
+      gui: [{ text: "'실행 (F8)' 클릭", why: 'MEMASSPO로 필드 값을 일괄 교체합니다.', target: '실행 (F8)', done: s.massChanged }],
       value: '조건 변경을 PO마다 하지 않고 한 번에 처리해 시간과 실수를 줄입니다.',
     };
     case 'approve': return {
@@ -165,9 +166,9 @@ function useGuide(id: string): StepGuide {
       fiori: [
         { text: `'구매 오더 ${s.numbers.po} 릴리스' 작업 선택`, why: '품목별 계정 지정(코스트 센터)까지 받은 편지함에서 확인합니다.', target: `구매 오더 ${s.numbers.po} 릴리스` },
         { text: "'승인' 클릭", why: '승인해야 공급업체에 발송되고 입고할 수 있습니다.', target: '승인', done: released },
-        { text: "'제출' 클릭", why: 'PO 상태가 발송됨으로 바뀝니다.', target: '제출', done: released },
+        { text: "'제출' 클릭", why: "PO 상태가 '보냄'으로 바뀝니다.", target: '제출', done: released },
       ],
-      gui: [{ text: "'✔ 릴리스(승인)' 클릭", why: 'SBWP 워크플로 작업입니다.', target: '✔ 릴리스(승인)', done: released }],
+      gui: [{ text: "'릴리스(승인)' 클릭", why: 'SBWP 워크플로 작업입니다.', target: '릴리스(승인)', done: released }],
       value: '비용성 구매도 금액·그룹 조건으로 통제합니다.',
     };
     case 'monitor': return {
@@ -192,10 +193,13 @@ function useGuide(id: string): StepGuide {
       situation: '입고 전표를 출력하고, 회계에 어떤 비용이 기록됐는지 확인합니다.',
       fiori: [
         { text: "'문서 표시' 클릭", why: '입고 전표 PDF입니다.', target: '문서 표시' },
-        { text: "'회계 전표' 탭 클릭", why: `G/L ${ITEM10.gl}(자재 번호 품목)과 ${ITEM20.gl}(자재 그룹 품목)에 코스트 센터별로 비용이 나뉘어 전기되었습니다.`, target: '회계 전표' },
+        { text: "'회계 전표' 섹션으로 이동", why: `G/L ${ITEM10.gl}(자재 번호 품목)과 ${ITEM20.gl}(자재 그룹 품목)에 코스트 센터별로 비용이 나뉘어 전기되었습니다.`, target: '회계 전표' },
       ],
       gui: [
-        { text: "'🖨 인쇄 미리보기' 클릭", why: 'MB90 출력 미리보기입니다.', target: '🖨 인쇄 미리보기' },
+        { text: "선택 화면에서 '실행' 아이콘(F8) 클릭", why: 'MB90에서 출력할 자재 문서를 찾습니다.', target: '실행 (F8)' },
+        { text: "'인쇄 미리보기' 클릭", why: '입고 전표 출력물을 미리 봅니다.', target: '인쇄 미리보기' },
+        { text: "'자재 문서' 클릭", why: '출력 리스트에서 자재 문서(MB03)로 바로 이동합니다.', target: '자재 문서' },
+        { text: "헤더의 '문서정보' 탭 클릭", why: '후속 문서를 여는 버튼이 이 탭에 있습니다.', target: '문서정보' },
         { text: "'FI 전표' 클릭", why: '코스트 센터별 비용 라인을 확인합니다.', target: 'FI 전표' },
       ],
       value: '다중 계정 지정 비율이 회계 전표까지 정확히 이어집니다.',
@@ -205,12 +209,12 @@ function useGuide(id: string): StepGuide {
       return {
         situation: '공급업체 송장이 도착했습니다. PO·입고와 대조하고, 확인이 더 필요한 경우 지급을 보류합니다.',
         fiori: [
-          { text: "'추가' 클릭", why: '입고 수량 × PO 가격으로 두 품목이 채워집니다.', target: '추가', done: inv || !!s.invoice },
+          { text: "'모두 지정' 클릭", why: '입고 수량 × PO 가격으로 두 품목이 채워집니다.', target: '모두 지정', done: inv || !!s.invoice },
           { text: "'품목 수동 보류' 체크 확인", why: '지급을 막아 두고, 코스트 센터 책임자가 확인한 뒤 릴리스하게 합니다.' },
           { text: "하단 '전기' 클릭", why: '송장이 전기되고 보류 시 승인 워크플로가 시작됩니다.', target: '전기', done: !!s.invoice },
         ],
         gui: [
-          { text: "'↵ 적용' 클릭", why: 'MIRO가 PO 품목을 제안합니다.', target: '↵ 적용', done: inv || !!s.invoice },
+          { text: "'적용' 클릭", why: 'MIRO가 PO 품목을 제안합니다.', target: '적용', done: inv || !!s.invoice },
           { text: "'전기' 클릭", why: '송장 전표가 생성됩니다.', target: '전기', done: !!s.invoice },
         ],
         value: `금액 ${jo(fmtAmt(itemsValue(po?.items ?? []), c.currency), '이')} 자동 대조되고, 필요하면 지급을 보류해 통제합니다.`,
@@ -223,7 +227,7 @@ function useGuide(id: string): StepGuide {
         { text: "'릴리스' 클릭", why: '확인을 마친 송장을 지급 대상으로 만듭니다.', target: '릴리스', done: s.released },
         { text: "'제출' 클릭", why: '보류가 해제되고 다음 지급 실행에 포함됩니다.', target: '제출', done: s.released },
       ],
-      gui: [{ text: "'✔ 릴리스' 클릭", why: 'MRBR에서 차단된 송장을 릴리스합니다.', target: '✔ 릴리스', done: s.released }],
+      gui: [{ text: "'릴리스' 클릭", why: 'MRBR에서 차단된 송장을 릴리스합니다.', target: '릴리스', done: s.released }],
       value: '지급 전 마지막 통제를 워크플로로 처리하고 처리 이력이 남습니다.',
     };
   }

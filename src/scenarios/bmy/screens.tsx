@@ -2,6 +2,7 @@
 import { jo, pc } from '../../josa';
 import { addDays, fmtAmt, fmtDate, todayIso } from '../../format';
 import { Help } from '../../components/Help';
+import { FTable } from '../../components/fiori/Fiori';
 import { useOrg } from '../types';
 import { autoLaunchpad, pair, type KCol } from '../shared/kit';
 import { JournalTable, PrintDoc } from '../shared/ui';
@@ -39,7 +40,7 @@ export const [mrpF, mrpG] = pair(() => {
       { key: 'd', label: '납품일', w: 90, render: () => fmtDate(addDays(todayIso(), 14), c.dateFormat) },
     ] }],
     done: d('mrp'), doneMsg: `외주 구매 요청 ${jo(n.pr, '이')} 생성되었습니다 – 구성품 RM13·RM14 소요량도 BOM에서 함께 계산되었습니다.`,
-    actions: [{ label: '실행', gui: '▶ 실행', disabled: d('mrp'), onClick: () => s.mark('mrp'), toast: `구매 요청 ${n.pr} 생성` }],
+    actions: [{ label: '실행', gui: '실행', disabled: d('mrp'), onClick: () => s.mark('mrp'), toast: `구매 요청 ${n.pr} 생성` }],
   };
 });
 
@@ -55,14 +56,19 @@ export const [poF, poG] = pair(() => {
       { title: '구성품 (자재 제공 – BOM)', rows: COMPS, rowKey: (r) => r.item, cols: compCols },
     ],
     footer: true, done: d('po'), doneMsg: `외주 구매 오더 ${jo(n.po, '이')} 생성되었습니다. 금액이 500 EUR를 넘어 승인 워크플로가 시작되었습니다.`,
-    actions: [{ label: '구매 오더 생성', gui: '📄 구매 오더 생성', disabled: d('po'), onClick: () => s.mark('po'), toast: `PO ${n.po} 생성` }],
+    prList: {
+      rows: [{ pr: n.pr, item: '10', text: MAT_TX, material: MAT, group: 'L003', qty: QTY, unit: 'PC', value: VALUE, date: addDays(todayIso(), 14), ordered: d('po') ? QTY : 0, supplier: SUPT, sources: 1, status: d('po') ? 'PO 생성됨' : undefined }],
+      preview: [['구매 오더 유형', '표준 PO (NB)'], ['공급업체(외주처)', SUPT], ['품목 범주', <>L 외주<Help k="itemCatL" /></>], ['정보 레코드', '외주 (Subcontracting)'], ['가공비', fmtAmt(VALUE, c.currency)], ['구성품 가치', fmtAmt(COMP_VALUE, c.currency)]],
+      body: <FTable title="구성품 (자재 제공 – BOM)" rows={COMPS} rowKey={(r) => r.item} columns={compCols.map(({ w: _w, ...x }) => x)} />,
+    },
+    actions: [{ label: '구매 오더 생성', gui: '구매 오더 생성', disabled: d('po'), onClick: () => s.mark('po'), toast: `PO ${n.po} 생성` }],
   };
 });
 
 export const [monitorF, monitorG] = pair(() => {
   const { n, d, c } = use();
   return {
-    app: '구매 오더 품목 모니터링', appId: 'F2358', title: '외주 구매 오더 품목', gtitle: '자재별 구매 문서',
+    app: '구매 오더 품목 모니터', appId: 'F2358', title: '외주 구매 오더 품목', gtitle: '자재별 구매 문서',
     fields: [{ label: '품목 범주', value: 'L 외주' }, { label: '공급업체', value: SUPT }],
     tables: [{ title: '구매 오더 품목', rows: [poRow], rowKey: (r) => r.item, cols: [
       { key: 'po', label: '구매 오더 / 품목', w: 120, render: () => `${n.po} / 10` }, { key: 'm', label: '자재', w: 60, render: (r) => r.material },
@@ -78,12 +84,12 @@ export const [monitorF, monitorG] = pair(() => {
 export const [approveF, approveG] = pair(() => {
   const { s, n, d, c } = use();
   return {
-    app: '내 받은 편지함', appId: 'F0862', title: `구매 오더 ${n.po} 릴리스`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
+    app: '내 수신함', appId: 'F0862', title: `구매 오더 ${n.po} 릴리스`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
     status: d('approve') ? ['Positive', '승인됨'] : ['Critical', '승인 대기'],
     fields: [{ label: '작업', value: `구매 오더 ${n.po} 릴리스` }, { label: '공급업체', value: SUPT }, { label: '순 금액', value: fmtAmt(VALUE, c.currency) }, { label: '승인 규칙', value: '구매 그룹 001 · 500 EUR 초과' }],
     tables: [{ title: '품목', rows: [poRow], rowKey: (r) => r.item, cols: poCols(c.currency) }],
     done: d('approve'), doneMsg: `구매 오더 ${jo(n.po, '이')} 승인되어 외주처에 발송되었습니다.`,
-    actions: [{ label: '승인', gui: '✔ 릴리스(승인)', disabled: d('approve'), onClick: () => s.mark('approve'), toast: '승인 완료' }],
+    actions: [{ label: '승인', gui: '릴리스(승인)', disabled: d('approve'), onClick: () => s.mark('approve'), toast: '승인 완료' }],
   };
 });
 
@@ -97,7 +103,7 @@ export const [deliveryF, deliveryG] = pair(() => {
       { key: 'dl', label: '납품', w: 90, render: () => (d('delivery') ? n.dlv : '') },
     ] }],
     done: d('delivery'), doneMsg: `아웃바운드 납품 ${jo(n.dlv, '이')} 생성되었습니다 – 구성품 RM13·RM14를 외주처로 보냅니다.`,
-    actions: [{ label: '납품 생성', gui: '🚚 납품 생성', disabled: d('delivery'), onClick: () => s.mark('delivery'), toast: `납품 ${n.dlv} 생성` }],
+    actions: [{ label: '납품 생성', gui: '납품 생성', disabled: d('delivery'), onClick: () => s.mark('delivery'), toast: `납품 ${n.dlv} 생성` }],
   };
 });
 
@@ -108,8 +114,8 @@ export const [pgiF, pgiG] = pair(() => {
     status: d('pgi') ? ['Positive', '출고 완료'] : ['Critical', '출고 대기'],
     fields: [{ label: '수취인(외주처)', value: SUPT }, { label: '이동 유형', value: '541 외주처로 이전', help: 'movementType' }, { label: '출하 지점', value: c.plant, help: 'shippingPoint' }],
     tables: [{ title: '피킹', rows: COMPS, rowKey: (r) => r.item, cols: [...compCols, { key: 'p', label: '피킹 수량', w: 70, align: 'right', render: (r) => <>{r.qty}<Help k="pickedQty" /></> }] }],
-    done: d('pgi'), doneMsg: <>출고가 전기되었습니다 – 자재 전표 {n.pgi}. 구성품은 <b>외주처 재고(공급업체에 제공된 자재)</b>로 이동했고, 회사 재고 가치는 그대로입니다.<Help k="subconStock" /></>,
-    actions: [{ label: '출고 전기', gui: '🚚 출고 전기', disabled: d('pgi'), onClick: () => s.mark('pgi'), toast: `출고 ${n.pgi} 전기` }],
+    done: d('pgi'), doneMsg: <>출고가 전기되었습니다 – 자재 문서 {n.pgi}. 구성품은 <b>외주처 재고(공급업체에 제공된 자재)</b>로 이동했고, 회사 재고 가치는 그대로입니다.<Help k="subconStock" /></>,
+    actions: [{ label: '출고 전기', gui: '출고 전기', disabled: d('pgi'), onClick: () => s.mark('pgi'), toast: `출고 ${n.pgi} 전기` }],
   };
 });
 
@@ -120,15 +126,15 @@ export const [grF, grG] = pair(() => {
     ...COMPS.map((x) => ({ k: x.item, mv: '543', mat: x.material, text: '외주처 재고 소비', qty: x.qty, val: x.qty * x.price })),
   ];
   return {
-    app: '구매 문서 기준 입고 전기', appId: 'F0843', title: `구매 오더 ${n.po}`, gtitle: `입고 구매 오더 ${n.po}`,
-    fields: [{ label: '구매 오더', value: n.po }, { label: '공급업체', value: SUPT }, { label: '납품서', value: `LS-${n.po.slice(-4)}`, help: 'deliveryNote' }, { label: '저장 위치', value: '101A', help: 'sloc' }],
+    app: '구매 문서의 입고 전기', appId: 'F0843', title: `구매 오더 ${n.po}`, gtitle: `입고 구매 오더 ${n.po}`,
+    fields: [{ label: '구매 오더', value: n.po }, { label: '공급업체', value: SUPT }, { label: '납품서', value: `LS-${n.po.slice(-4)}`, help: 'deliveryNote' }, { label: '저장 장소', value: '101A', help: 'sloc' }],
     tables: [{ title: '품목 (자동 생성된 구성품 소비 포함)', rows, rowKey: (r) => r.k, cols: [
       { key: 'mv', label: '이동 유형', w: 60, render: (r) => <>{r.mv}{r.mv === '543' && <Help k="movementType" />}</> }, { key: 'm', label: '자재', w: 60, render: (r) => r.mat },
       { key: 't', label: '내역', w: 160, render: (r) => r.text }, { key: 'q', label: '수량', w: 70, align: 'right', render: (r) => `${r.qty} PC` },
       { key: 'v', label: '금액', w: 90, align: 'right', render: (r) => fmtAmt(r.val, c.currency) },
     ] }],
-    footer: true, done: d('gr'), doneMsg: `자재 전표 ${jo(n.gr, '이')} 전기되었습니다 – SG23 ${QTY} PC 입고, 외주처의 RM13·RM14가 자동 소비(543)되었습니다.`,
-    actions: [{ label: '전기', gui: '전기', disabled: d('gr'), onClick: () => s.mark('gr'), toast: `자재 전표 ${n.gr}` }],
+    footer: true, done: d('gr'), doneMsg: `자재 문서 ${jo(n.gr, '이')} 전기되었습니다 – SG23 ${QTY} PC 입고, 외주처의 RM13·RM14가 자동 소비(543)되었습니다.`,
+    actions: [{ label: '전기', gui: '전기', disabled: d('gr'), onClick: () => s.mark('gr'), toast: `자재 문서 ${n.gr}` }],
     extra: d('gr') ? <JournalTable lines={[
       { acc: c.glInventory, text: `재고 ${MAT}`, dc: '차변', amt: COMP_VALUE + VALUE },
       { acc: '500000', text: '구성품 소비', dc: '대변', amt: COMP_VALUE },
@@ -155,14 +161,14 @@ export const [invoiceF, invoiceG] = pair(() => {
   const { s, n, d, c } = use();
   const added = !!s.vals.invAdded || d('invoice');
   return {
-    app: '공급업체 송장 생성', appId: 'F0859', title: d('invoice') ? `공급업체 송장 ${n.inv}` : '공급업체 송장 생성', gtitle: `수신 송장 입력: 회사 코드 ${c.companyCode}`,
+    app: '공급업체 송장 생성', appId: 'F0859', title: d('invoice') ? `공급업체 송장 ${n.inv}` : '공급업체 송장 생성', gtitle: `수령 송장 입력: 회사 코드 ${c.companyCode}`,
     kpis: [{ label: '총 금액', value: fmtAmt(VALUE, c.currency) }, { label: '잔액', value: fmtAmt(added ? 0 : VALUE, c.currency) }],
     fields: [{ label: '송장 발행처', value: SUPT, help: 'supplier' }, { label: '참조', value: `RE-${n.po.slice(-4)}`, help: 'reference' }, { label: '구매 오더 참조', value: n.po }, { label: '세금 코드', value: 'V0', help: 'taxCode' }],
-    tables: [{ title: '송장 품목', rows: added ? [poRow] : [], rowKey: (r) => r.item, empty: "구매 오더를 '추가'하면 입고된 품목이 제안됩니다", cols: poCols(c.currency) }],
+    tables: [{ title: '송장 품목', rows: added ? [poRow] : [], rowKey: (r) => r.item, empty: "구매 오더를 '모두 지정'하면 입고된 품목이 제안됩니다", cols: poCols(c.currency) }],
     done: d('invoice'), doneMsg: `공급업체 송장 ${n.inv}(회계 전표 ${n.invFi})${pc(n.inv, '이')} 전기되었습니다 – 외주 가공비만 청구되고 구성품 비용은 포함되지 않습니다.`,
     actions: [
-      { label: '추가', gui: '↵ 적용', disabled: added, onClick: () => s.setVal('invAdded', true) },
-      { label: '전기', gui: '💾 전기', disabled: !added || d('invoice'), onClick: () => s.mark('invoice'), toast: `송장 ${n.inv} 전기` },
+      { label: '모두 지정', gui: '적용', disabled: added, onClick: () => s.setVal('invAdded', true) },
+      { label: '전기', gui: '전기', disabled: !added || d('invoice'), onClick: () => s.mark('invoice'), toast: `송장 ${n.inv} 전기` },
     ],
     extra: added ? <JournalTable lines={[{ acc: c.glGrir, text: 'GR/IR 청산', dc: '차변', amt: VALUE }, { acc: c.glPayables, text: `공급업체 ${SUP.no}`, dc: '대변', amt: VALUE }]} /> : undefined,
   };

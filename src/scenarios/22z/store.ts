@@ -39,7 +39,7 @@ export const OPTS: ChainOpts = {
     po: (n) => `표준 PO ${jo(n.po, '이')} 생성되었습니다`,
     approve: (n) => `구매 오더 ${jo(n.po, '이')} 릴리스되었습니다`,
     ses: (n) => `서비스 입력 시트 ${jo(n.ses, '이')} 승인 요청되었습니다`,
-    sesapprove: (n) => `서비스 입력 시트 ${jo(n.ses, '이')} 승인되었습니다 – 자재 전표 ${n.gr}`,
+    sesapprove: (n) => `서비스 입력 시트 ${jo(n.ses, '이')} 승인되었습니다 – 자재 문서 ${n.gr}`,
     invoice: (n) => `전표 번호 ${jo(n.inv, '이')} 생성되었습니다 (지급 보류)`,
     release: (n) => `송장 ${n.inv}의 지급 보류가 해제되었습니다`,
   },

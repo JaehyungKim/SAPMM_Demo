@@ -1,5 +1,8 @@
 /** 22Z – Procurement of Services screens (Fiori + SAP GUI from one spec per step). */
+import { createElement } from 'react';
 import { jo, pc } from '../../josa';
+import type { StepProps } from '../../steps/types';
+import { PrProfessional } from '../../components/fiori/Documents';
 import { addDays, fmtAmt, fmtDate, todayIso } from '../../format';
 import { Help } from '../../components/Help';
 import { useOrg } from '../types';
@@ -29,7 +32,7 @@ export const [launchpadF, launchpadG] = autoLaunchpad(STEPS, <>서비스 조달�
 export const [contractF, contractG] = pair(() => {
   const { s, n, d, c } = use();
   return {
-    app: '구매 계약 관리', appId: 'F1600A', title: d('contract') ? `계약 ${n.contract}` : '새 구매 계약', gtitle: d('contract') ? `가치 계약 ${n.contract} 표시` : '계약 생성: 초기 화면',
+    app: '구매 계약 관리', appId: 'F1600A', title: d('contract') ? `계약 ${n.contract}` : '신규 구매 계약', gtitle: d('contract') ? `가치 계약 ${n.contract} 표시` : '계약 생성: 초기 화면',
     status: d('contract') ? ['Positive', '활성'] : undefined,
     fields: [
       { label: '계약 유형', value: 'WK 가치 계약', help: 'contractType' }, { label: '공급업체', value: SUPT, help: 'supplier' },
@@ -41,14 +44,14 @@ export const [contractF, contractG] = pair(() => {
       { key: 't', label: '내역', w: 220, render: (r) => r.t }, { key: 'p', label: '단가 / H', w: 80, align: 'right', render: (r) => fmtAmt(r.p, c.currency) },
     ] }],
     footer: true, done: d('contract'), doneMsg: `서비스 계약 ${jo(n.contract, '이')} 생성되었습니다 – 구매 요청의 공급원으로 자동 결정됩니다.`,
-    actions: [{ label: '생성', gui: '💾 저장', disabled: d('contract'), onClick: () => s.mark('contract'), toast: `계약 ${n.contract} 생성` }],
+    actions: [{ label: '생성', gui: '저장', disabled: d('contract'), onClick: () => s.mark('contract'), toast: `계약 ${n.contract} 생성` }],
   };
 });
 
-export const [prF, prG] = pair(() => {
+const [prForm, prGui] = pair(() => {
   const { s, n, d, c } = use();
   return {
-    app: '구매 요청 관리 - 전문가용', appId: 'F2229', title: d('pr') ? `구매 요청 ${n.pr}` : '새 구매 요청', gtitle: d('pr') ? `구매 요청 ${n.pr} 표시` : '구매 요청 생성',
+    app: '구매 요청 관리 - 프로페셔널', appId: 'F2229', title: d('pr') ? `구매 요청 ${n.pr}` : '신규 구매 요청', gtitle: d('pr') ? `구매 요청 ${n.pr} 표시` : '구매 요청 생성',
     kpis: [{ label: '예상 금액', value: fmtAmt(PO_VALUE, c.currency) }],
     fields: [
       { label: '공급원', value: d('contract') ? `계약 ${n.contract}` : SUPT, help: 'source' }, { label: '구매 그룹', value: GROUP, help: 'purchGroup' },
@@ -59,9 +62,19 @@ export const [prF, prG] = pair(() => {
     ],
     tables: [{ title: '품목', rows: rowsFor(c.currency), rowKey: (r) => r.item, cols: cols(c.currency) }],
     footer: true, done: d('pr'), doneMsg: `구매 요청 ${jo(n.pr, '이')} 생성되었습니다. 서비스 품목과 Limit 품목이 함께 요청되었습니다.`,
-    actions: [{ label: '생성', gui: '💾 저장', disabled: d('pr'), onClick: () => s.mark('pr'), toast: `구매 요청 ${n.pr}` }],
+    actions: [{ label: '생성', gui: '저장', disabled: d('pr'), onClick: () => s.mark('pr'), toast: `구매 요청 ${n.pr}` }],
   };
 });
+/** The app opens with its list; "생성" leads to the form. */
+export function prF(p: StepProps) {
+  const { n, d, c } = use();
+  return (
+    <PrProfessional role={p.step.role} saved={d('pr') ? { no: n.pr, type: '구매 요청 (NB)', value: fmtAmt(PO_VALUE, c.currency), items: 2, status: '저장됨' } : undefined}>
+      {createElement(prForm, p)}
+    </PrProfessional>
+  );
+}
+export const prG = prGui;
 
 export const [autopoF, autopoG] = pair(() => {
   const { s, n, d } = use();
@@ -74,7 +87,7 @@ export const [autopoF, autopoG] = pair(() => {
       { key: 'po', label: '생성된 PO', w: 100, render: () => n.po }, { key: 's', label: '상태', w: 80, render: () => '완료' },
     ] }],
     footer: true, done: d('autopo'), doneMsg: `작업 ${jo(n.job, '이')} 완료되었습니다 – 구매 오더 ${jo(n.po, '이')} 자동 생성되었습니다. 다음 단계(PO 생성)는 이미 완료 상태입니다.`,
-    actions: [{ label: '예약', gui: '▶ 실행 (F8)', disabled: d('autopo') || d('po'), onClick: () => s.mark(['autopo', 'po']), toast: `작업 ${n.job} 예약` }],
+    actions: [{ label: '예약', gui: '실행 (F8)', disabled: d('autopo') || d('po'), onClick: () => s.mark(['autopo', 'po']), toast: `작업 ${n.job} 예약` }],
   };
 });
 
@@ -87,19 +100,26 @@ export const [poF, poG] = pair(() => {
     fields: [{ label: '공급업체', value: SUPT }, { label: '구매 그룹', value: GROUP }, { label: '승인 규칙', value: '구매 그룹 003 · 1,000 EUR 초과' }],
     tables: [{ title: '품목', rows: rowsFor(c.currency), rowKey: (r) => r.item, cols: cols(c.currency) }],
     footer: true, done: d('po'), doneMsg: `서비스 구매 오더 ${jo(n.po, '이')} 생성되었습니다. 금액 ${jo(fmtAmt(PO_VALUE, c.currency), '로')} 승인 워크플로가 시작되었습니다.`,
-    actions: [{ label: '구매 오더 생성', gui: '📄 구매 오더 생성', disabled: d('po'), onClick: () => s.mark('po'), toast: `PO ${n.po}` }],
+    prList: {
+      rows: [
+        { pr: n.pr, item: SVC.item, text: SVC.text, material: SVC.material, group: 'YBSVS1', qty: SVC.qty, unit: SVC.unit, value: SVC_VALUE, date: addDays(todayIso(), 14), ordered: d('po') ? SVC.qty : 0, supplier: SUPT, sources: 1, status: d('po') ? 'PO 생성됨' : undefined },
+        { pr: n.pr, item: LIMIT.item, text: LIMIT.text, group: 'YBSVS1', qty: 1, unit: 'AU', value: LIMIT.expected, date: addDays(todayIso(), 14), ordered: d('po') ? 1 : 0, supplier: SUPT, sources: 1, status: d('po') ? 'PO 생성됨' : undefined },
+      ],
+      preview: [['구매 오더 유형', '표준 PO (NB)'], ['공급업체', SUPT], ['구매 그룹', GROUP], ['계정 지정 (K)', CC.map((x) => `${x.cc} ${x.pct}%`).join(' / ')], ['Limit 품목', <>{`예상 금액 ${fmtAmt(LIMIT.expected, c.currency)} / 전체 한도 ${fmtAmt(LIMIT.overall, c.currency)}`}<Help k="limitItem" /></>], ['순 오더 금액', fmtAmt(PO_VALUE, c.currency)], ['승인 규칙', '구매 그룹 003 · 1,000 EUR 초과']],
+    },
+    actions: [{ label: '구매 오더 생성', gui: '구매 오더 생성', disabled: d('po'), onClick: () => s.mark('po'), toast: `PO ${n.po}` }],
   };
 });
 
 export const [approveF, approveG] = pair(() => {
   const { s, n, d, c } = use();
   return {
-    app: '내 받은 편지함', appId: 'F0862', title: `구매 오더 ${n.po} 릴리스`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
+    app: '내 수신함', appId: 'F0862', title: `구매 오더 ${n.po} 릴리스`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
     status: d('approve') ? ['Positive', '승인됨'] : ['Critical', '승인 대기'],
     fields: [{ label: '작업', value: `구매 오더 ${n.po} 릴리스` }, { label: '공급업체', value: SUPT }, { label: '순 금액', value: fmtAmt(PO_VALUE, c.currency) }],
     tables: [{ title: '품목', rows: rowsFor(c.currency), rowKey: (r) => r.item, cols: cols(c.currency) }],
     done: d('approve'), doneMsg: `구매 오더 ${jo(n.po, '이')} 승인되어 공급업체에 발송되었습니다.`,
-    actions: [{ label: '승인', gui: '✔ 릴리스(승인)', disabled: d('approve'), onClick: () => s.mark('approve'), toast: '승인 완료' }],
+    actions: [{ label: '승인', gui: '릴리스(승인)', disabled: d('approve'), onClick: () => s.mark('approve'), toast: '승인 완료' }],
   };
 });
 
@@ -113,19 +133,19 @@ export const [sesF, sesG] = pair(() => {
     tables: [{ title: '수행된 서비스', rows: rowsFor(c.currency, true), rowKey: (r) => r.item, cols: cols(c.currency) }],
     info: `Limit 품목 실적 ${jo(fmtAmt(LIMIT.actual, c.currency), '은')} 전체 한도 ${fmtAmt(LIMIT.overall, c.currency)} 안이라 그대로 입력됩니다.`,
     footer: true, done: d('ses'), doneMsg: `서비스 입력 시트 ${jo(n.ses, '이')} 승인 요청되었습니다 (1,000 EUR 초과 → ${'구매 관리자'} 승인).`,
-    actions: [{ label: '승인 요청', gui: '💾 저장 · 승인 요청', disabled: d('ses'), onClick: () => s.mark('ses'), toast: `SES ${n.ses}` }],
+    actions: [{ label: '승인 요청', gui: '저장 · 승인 요청', disabled: d('ses'), onClick: () => s.mark('ses'), toast: `SES ${n.ses}` }],
   };
 });
 
 export const [sesapproveF, sesapproveG] = pair(() => {
   const { s, n, d, c } = use();
   return {
-    app: '내 받은 편지함', appId: 'F0862', title: `서비스 입력 시트 ${n.ses} 승인`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
+    app: '내 수신함', appId: 'F0862', title: `서비스 입력 시트 ${n.ses} 승인`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
     status: d('sesapprove') ? ['Positive', '승인됨'] : ['Critical', '승인 대기'],
     fields: [{ label: '서비스 입력 시트', value: n.ses }, { label: '구매 오더', value: n.po }, { label: '금액', value: fmtAmt(SES_VALUE, c.currency) }],
     tables: [{ title: '수행된 서비스', rows: rowsFor(c.currency, true), rowKey: (r) => r.item, cols: cols(c.currency) }],
-    done: d('sesapprove'), doneMsg: `서비스 입력 시트가 승인되었습니다 – 서비스 입고(자재 전표 ${n.gr})가 자동 전기되어 코스트 센터에 비용이 반영되었습니다.`,
-    actions: [{ label: '승인', gui: '✔ 승인', disabled: d('sesapprove'), onClick: () => s.mark('sesapprove'), toast: 'SES 승인' }],
+    done: d('sesapprove'), doneMsg: `서비스 입력 시트가 승인되었습니다 – 서비스 입고(자재 문서 ${n.gr})가 자동 전기되어 코스트 센터에 비용이 반영되었습니다.`,
+    actions: [{ label: '승인', gui: '승인', disabled: d('sesapprove'), onClick: () => s.mark('sesapprove'), toast: 'SES 승인' }],
     extra: d('sesapprove') ? <JournalTable lines={[
       { acc: '61008000', text: '외부 서비스', dc: '차변', amt: SVC_VALUE * 0.7 + LIMIT.actual, cc: CC[0].cc },
       { acc: '61008000', text: '외부 서비스', dc: '차변', amt: SVC_VALUE * 0.3, cc: CC[1].cc },
@@ -137,7 +157,7 @@ export const [sesapproveF, sesapproveG] = pair(() => {
 export const [sescheckF, sescheckG] = pair(() => {
   const { n, c } = use();
   const flow = [
-    { k: '1', t: '구매 요청', no: n.pr }, { k: '2', t: '구매 오더', no: n.po }, { k: '3', t: '서비스 입력 시트', no: n.ses }, { k: '4', t: '자재 전표 (서비스 입고)', no: n.gr },
+    { k: '1', t: '구매 요청', no: n.pr }, { k: '2', t: '구매 오더', no: n.po }, { k: '3', t: '서비스 입력 시트', no: n.ses }, { k: '4', t: '자재 문서 (서비스 입고)', no: n.gr },
   ];
   return {
     app: '서비스 입력 시트 관리 - Lean Services', appId: 'F2027', title: `서비스 입력 시트 ${n.ses}`, gtitle: `서비스 입력 시트 ${n.ses} 표시`,
@@ -151,14 +171,14 @@ export const [invoiceF, invoiceG] = pair(() => {
   const { s, n, d, c } = use();
   const added = !!s.vals.invAdded || d('invoice');
   return {
-    app: '공급업체 송장 생성', appId: 'F0859', title: d('invoice') ? `공급업체 송장 ${n.inv}` : '공급업체 송장 생성', gtitle: `수신 송장 입력: 회사 코드 ${c.companyCode}`,
+    app: '공급업체 송장 생성', appId: 'F0859', title: d('invoice') ? `공급업체 송장 ${n.inv}` : '공급업체 송장 생성', gtitle: `수령 송장 입력: 회사 코드 ${c.companyCode}`,
     kpis: [{ label: '총 금액', value: fmtAmt(SES_VALUE, c.currency) }, { label: '잔액', value: fmtAmt(added ? 0 : SES_VALUE, c.currency) }],
     fields: [{ label: '송장 발행처', value: SUPT }, { label: '참조', value: `SRV-${n.po.slice(-4)}`, help: 'reference' }, { label: '구매 오더 참조', value: n.po }, { label: '지급 보류', value: 'R 수동 보류 (서비스 품질 확인)', help: 'paymentBlock' }],
-    tables: [{ title: '송장 품목 (서비스 입력 시트 기준)', rows: added ? rowsFor(c.currency, true) : [], rowKey: (r) => r.item, empty: "구매 오더를 '추가'하면 승인된 서비스 입력 시트가 제안됩니다", cols: cols(c.currency) }],
+    tables: [{ title: '송장 품목 (서비스 입력 시트 기준)', rows: added ? rowsFor(c.currency, true) : [], rowKey: (r) => r.item, empty: "구매 오더를 '모두 지정'하면 승인된 서비스 입력 시트가 제안됩니다", cols: cols(c.currency) }],
     done: d('invoice'), doneMsg: `송장 ${n.inv}(회계 전표 ${n.invFi})${pc(n.inv, '이')} 지급 보류 상태로 전기되었습니다.`,
     actions: [
-      { label: '추가', gui: '↵ 적용', disabled: added, onClick: () => s.setVal('invAdded', true) },
-      { label: '전기', gui: '💾 전기', disabled: !added || d('invoice'), onClick: () => s.mark('invoice'), toast: `송장 ${n.inv} 전기` },
+      { label: '모두 지정', gui: '적용', disabled: added, onClick: () => s.setVal('invAdded', true) },
+      { label: '전기', gui: '전기', disabled: !added || d('invoice'), onClick: () => s.mark('invoice'), toast: `송장 ${n.inv} 전기` },
     ],
   };
 });
@@ -173,6 +193,6 @@ export const [releaseF, releaseG] = pair(() => {
       { key: 'a', label: '금액', w: 90, align: 'right', render: () => fmtAmt(SES_VALUE, c.currency) }, { key: 'b', label: '보류 사유', w: 120, render: () => (d('release') ? '–' : 'R 수동') },
     ] }],
     done: d('release'), doneMsg: '지급 보류가 해제되었습니다 – 다음 지급 실행에 포함됩니다.',
-    actions: [{ label: '지급 보류 해제', gui: '✔ 릴리스', disabled: d('release'), onClick: () => s.mark('release'), toast: '보류 해제' }],
+    actions: [{ label: '지급 보류 해제', gui: '릴리스', disabled: d('release'), onClick: () => s.mark('release'), toast: '보류 해제' }],
   };
 });

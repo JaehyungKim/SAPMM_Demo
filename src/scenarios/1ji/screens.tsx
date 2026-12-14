@@ -2,12 +2,19 @@
  * 1JI – Real-Time Reporting screens. Every app is an analytical list page with KPIs and a
  * table; the step's interaction (filter / view / drilldown) switches the table to its result.
  */
+import { useState } from 'react';
+import { MessageStrip } from '@ui5/webcomponents-react';
+import type { StepProps } from '../../steps/types';
+import { FCombo, FioriShell, FVal } from '../../components/fiori/Fiori';
+import { ProcurementOverview } from '../../components/fiori/Overview';
 import { jo } from '../../josa';
 import { addDays, fmtAmt, fmtDate, todayIso } from '../../format';
 import { useOrg } from '../types';
 import { autoLaunchpad, pair, type KCol, type KSpec } from '../shared/kit';
 import { APPS, STEPS, use1ji } from './store';
 import { MARK, useLive, type Live } from './live';
+
+const SUP1 = 'Domestic 10 Supplier 1 (10300001)';
 
 type Row = Record<string, string | number> & { k: string };
 interface View { kpis: [string, string][]; title: string; cols: [string, string, boolean?][]; rows: Row[] }
@@ -25,7 +32,7 @@ function analytic(id: (typeof APPS)[number]['id'], views: (c: Org, l: Live) => V
     const v = views(c, useLive());
     const cur = d(id) ? v.after : v.before;
     return {
-      app: a.app, appId: a.appId, title: a.app, gtitle: a.en,
+      app: a.title, appId: a.appId, title: a.title, gtitle: a.title, plan: id === 'supplier' ? 'object' : 'list',
       kpis: cur.kpis.map(([label, value]) => ({ label, value })),
       tables: [{ title: cur.title, rows: cur.rows, rowKey: (r) => r.k, cols: cols(cur) }],
       info: d(id) ? v.info : v.live,
@@ -38,20 +45,38 @@ const D = (n: number, df: ReturnType<typeof useOrg>['dateFormat']) => fmtDate(ad
 
 export const [launchpadF, launchpadG] = autoLaunchpad(STEPS, <>실시간 구매 분석 앱 모음입니다. 각 앱은 <b>필터 → 차트/표 → 드릴다운</b> 방식으로 같은 데이터를 다양한 관점에서 봅니다.</>);
 
-export const [ovpF, ovpG] = analytic('ovp', (c) => ({
+const [, ovpGui] = analytic('ovp', (c) => ({
   before: { kpis: [['구매 지출 (YTD)', fmtAmt(1284500, c.currency)], ['관리되지 않은 지출', '12 %'], ['계약 외 지출', '8 %']], title: '카드', cols: [['card', '카드'], ['val', '핵심 수치', true], ['st', '상태']],
     rows: [
-      { k: '1', card: '구매 계약 모니터링', val: '3건 만료 예정', st: '주의' }, { k: '2', card: '구매 요청 품목 (공급원 없음)', val: '7', st: '열림' },
-      { k: '3', card: '구매 오더 품목 (지연 / 승인 중)', val: '5 / 2', st: '주의' }, { k: '4', card: 'RFQ 모니터링', val: '2건 마감 임박', st: '열림' },
+      { k: '1', card: '구매 계약 모니터', val: '3건 만료 예정', st: '주의' }, { k: '2', card: '구매 요청 품목 (공급원 없음)', val: '7', st: '열림' },
+      { k: '3', card: '구매 오더 품목 (지연 / 승인 중)', val: '5 / 2', st: '주의' }, { k: '4', card: 'RFQ 모니터', val: '2건 마감 임박', st: '열림' },
       { k: '5', card: '공급업체 확인 (누락)', val: '4', st: '주의' }, { k: '6', card: '공급업체 성과', val: '평균 84점', st: '양호' },
     ] },
   after: { kpis: [['구매 지출 (10300001)', fmtAmt(412300, c.currency)], ['관리되지 않은 지출', '4 %'], ['계약 외 지출', '2 %']], title: '카드 – 공급업체 10300001', cols: [['card', '카드'], ['val', '핵심 수치', true], ['st', '상태']],
     rows: [
-      { k: '1', card: '구매 계약 모니터링', val: '1건 만료 예정', st: '주의' }, { k: '3', card: '구매 오더 품목 (지연 / 승인 중)', val: '1 / 0', st: '양호' },
+      { k: '1', card: '구매 계약 모니터', val: '1건 만료 예정', st: '주의' }, { k: '3', card: '구매 오더 품목 (지연 / 승인 중)', val: '1 / 0', st: '양호' },
       { k: '5', card: '공급업체 확인 (누락)', val: '0', st: '양호' }, { k: '6', card: '공급업체 성과', val: '93점 (A)', st: '양호' },
     ] },
   info: '전역 필터가 모든 카드에 적용되었습니다. 카드 머리글을 누르면 필터가 유지된 채 해당 앱(예: 계약 품목 모니터링)으로 이동합니다.',
 }));
+
+export const ovpG = ovpGui;
+/** Fiori shows the real overview page; picking the supplier in the global filter changes every card. */
+export function ovpF({ step }: StepProps) {
+  const { s, d, c } = use();
+  const [sup, setSup] = useState(d('ovp') ? SUP1 : '');
+  const pick = (v: string) => { setSup(v); if (v) s.mark('ovp'); };
+  return (
+    <FioriShell title="조달 개요" role={step.role}>
+      <ProcurementOverview supplier={sup ? '10300001' : undefined}
+        strip={sup && <div className="ovp-strip"><MessageStrip design="Information" hideCloseButton>전역 필터가 모든 카드에 적용되었습니다. 카드 머리글을 누르면 필터가 유지된 채 해당 앱으로 이동합니다.</MessageStrip></div>}
+        filters={[
+          { label: '조회 통화', value: <FVal v={c.currency} />, required: true }, { label: '공급업체', value: <FCombo label="공급업체 필터" value={sup} options={['', SUP1]} onChange={pick} /> },
+          { label: '자재', value: <FVal v="" /> }, { label: '자재 그룹', value: <FVal v="" /> }, { label: '구매 그룹', value: <FVal v="" /> }, { label: '구매 조직', value: <FVal v={c.purchasingOrg} /> },
+        ]} />
+    </FioriShell>
+  );
+}
 
 export const [contractsF, contractsG] = analytic('contracts', (c, l) => {
   const ct = l.contract ? l.contract.no + MARK : '4600000412';

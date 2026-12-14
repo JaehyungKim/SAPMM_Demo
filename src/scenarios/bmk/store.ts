@@ -17,7 +17,7 @@ export const RET_QTY = ITEMS.reduce((a, i) => a + i.qty, 0);
 export const STEPS = [
   step(0, 'launchpad', 'SAP Fiori Launchpad 홈', 'Home', '2.1', 'Home', 'Shell', 'S000', 'Purchaser', false, 'none'),
   step(1, 'stock', '재고 현황 분석', 'Analyse Stock Overview', '2.5.7', 'Stock - Single Material', 'F1076', 'MMBE', 'Inventory Manager', true, 'none'),
-  step(2, 'transfer', '반품 저장 위치로 재고 이전', 'Transfer Stock', '2.5.8', 'Transfer Stock - In-Plant', 'F1061', 'MB1B', 'Warehouse Clerk', true, 'none'),
+  step(2, 'transfer', '반품 저장 장소로 재고 이전', 'Transfer Stock', '2.5.8', 'Transfer Stock - In-Plant', 'F1061', 'MB1B', 'Warehouse Clerk', true, 'none'),
   step(3, 'retpo', '반품 구매 오더 생성', 'Create Returns Purchase Order', '4.1.1', 'Create Purchase Order - Advanced', 'ME21N', 'ME21N', 'Purchaser', false, 'none'),
   step(4, 'delivery', '반품 아웃바운드 납품 생성', 'Create Outbound Delivery', '4.1.2', 'My Purchase Orders - Due for Delivery', 'VL10B', 'VL10B', 'Shipping Specialist', false, 'retpo'),
   step(5, 'pgi', '피킹 및 출고 전기', 'Pick and Post Goods Issue', '4.1.3', 'Change Outbound Delivery', 'VL02N', 'VL02N', 'Shipping Specialist', false, 'delivery'),
@@ -37,7 +37,7 @@ export const OPTS: ChainOpts = {
     replpo: String(4500001400 + rnd(0, 99)), ibd: String(180000000 + rnd(100, 999)), replgr: String(5000000000 + rnd(1000, 9000)), ivdoc: String(5105600000 + rnd(901, 999)),
   }),
   msgs: {
-    transfer: (n) => `자재 전표 ${jo(n.tr, '이')} 전기되었습니다 (이동 유형 311)`,
+    transfer: (n) => `자재 문서 ${jo(n.tr, '이')} 전기되었습니다 (이동 유형 311)`,
     retpo: (n) => `반품 구매 오더(Enh.Ret.to Supplier) ${jo(n.retpo, '이')} 생성되었습니다`,
     delivery: (n) => `납품 ${jo(n.dlv, '이')} 백그라운드에서 생성되었습니다`,
     pgi: (n) => `반품(구매 오더) ${jo(n.dlv, '이')} 저장되었습니다 – 출고 전기 완료`,

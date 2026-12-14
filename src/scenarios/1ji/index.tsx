@@ -21,6 +21,12 @@ function useGuide(id: string) {
   const a = APPS.find((x) => x.id === id);
   if (!a) return launchGuide('1ji', STEPS, '구매 담당자가 아침에 실시간 구매 현황을 점검합니다. 다른 시나리오에서 만든 문서(★ 표시)도 바로 집계됩니다.', '별도 BI 없이 S/4HANA 안에서 실시간 분석을 합니다.');
   const [sit, why, value] = WHY[id];
+  if (id === 'ovp') return GX(sit, [
+    L('카드 설명', '거래 데이터가 그대로 집계되므로 전기 즉시 수치가 바뀝니다 (배치·DW 없음).', 'f'),
+    { t: "상단 필터 '공급업체' 열기", why: '개요 페이지의 전역 필터입니다.', f: '공급업체 필터', only: 'f' },
+    { t: "'{b}' 선택", why, f: 'Domestic 10 Supplier 1 (10300001)', done: !!s.done.ovp, only: 'f' },
+    { t: "'{b}' 클릭", why, g: a.gui, done: !!s.done.ovp, only: 'g' },
+  ], value);
   return GX(sit, [
     L('KPI·표 설명', '거래 데이터가 그대로 집계되므로 전기 즉시 수치가 바뀝니다 (배치·DW 없음). ★ 표시 행은 이 데모의 다른 시나리오에서 만든 문서입니다.'),
     B(a.action, a.gui, why, !!s.done[id]),

@@ -144,7 +144,7 @@ export const useBnx = create<BnxState>()(
       postGR: (dn, qty) => {
         const n = get().numbers;
         set({ gr: { docNo: n.gr, fiDocNo: n.grFi, date: todayIso(), dn, qty } });
-        msg(`자재 전표 ${jo(n.gr, '이')} 전기되었습니다`);
+        msg(`자재 문서 ${jo(n.gr, '이')} 전기되었습니다`);
       },
 
       postInvoice: (ref, amount, blocked) => {

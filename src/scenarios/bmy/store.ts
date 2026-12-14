@@ -42,7 +42,7 @@ export const OPTS: ChainOpts = {
     approve: (n) => `구매 오더 ${jo(n.po, '이')} 릴리스되었습니다`,
     delivery: (n) => `납품 ${jo(n.dlv, '이')} 저장되었습니다`,
     pgi: (n) => `납품 ${n.dlv} 출고가 전기되었습니다 (541)`,
-    gr: (n) => `자재 전표 ${jo(n.gr, '이')} 전기되었습니다`,
+    gr: (n) => `자재 문서 ${jo(n.gr, '이')} 전기되었습니다`,
     invoice: (n) => `전표 번호 ${jo(n.inv, '이')} 생성되었습니다`,
   },
 };

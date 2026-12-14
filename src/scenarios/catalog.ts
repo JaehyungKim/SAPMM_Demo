@@ -65,7 +65,7 @@ export const CATALOG: CatalogGroup[] = [
     I('5I2', 'Subcontracting with Ariba Network', 'Ariba Network 외주 가공', ['Ariba Network 외주']),
   ] },
   { id: 'inventory', title: 'Inventory', titleKo: '재고 관리', items: [
-    I('BMC', 'Core Inventory Management', '핵심 재고 관리(입출고·이전·재고 조회)', ['재고 관리', '재고 조회', '재고 현황', '입출고', '자재 이동', '재고 이전', '저장 위치 이전', 'goods movement', 'MIGO', 'MMBE']),
+    I('BMC', 'Core Inventory Management', '핵심 재고 관리(입출고·이전·재고 조회)', ['재고 관리', '재고 조회', '재고 현황', '입출고', '자재 이동', '재고 이전', '저장 장소 이전', 'goods movement', 'MIGO', 'MMBE']),
     I('1P7', 'Cross-Plant Transfer Posting', '플랜트 간 이전 전기', ['플랜트 간 이전', '공장 간 이전', 'cross-plant', '이전 전기']),
     I('BME', 'Stock Transfer with Delivery', '납품 기반 재고 이전', ['납품 기반 재고 이전', '재고 이전 오더', '출하 이전', 'stock transport order']),
     I('BMH', 'Stock Transfer without Delivery', '납품 없는 재고 이전', ['납품 없는 재고 이전', '단순 재고 이전']),

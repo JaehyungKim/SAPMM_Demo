@@ -40,7 +40,7 @@ export const OPTS: ChainOpts = {
     quota: (n) => `쿼터 배분 ${jo(n.quota, '이')} 저장되었습니다`,
     mrp: () => 'MRP 실행 완료 – 납품 일정 라인이 생성되었습니다',
     release: (n) => `릴리스 ${n.rel}(FRC/JIT)${pc(n.rel, '이')} 생성되었습니다`,
-    gr: (n) => `자재 전표 ${jo(n.gr, '이')} 전기되었습니다`,
+    gr: (n) => `자재 문서 ${jo(n.gr, '이')} 전기되었습니다`,
     invoice: (n) => `전표 번호 ${jo(n.inv, '이')} 생성되었습니다`,
   },
 };

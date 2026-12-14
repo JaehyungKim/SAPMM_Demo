@@ -15,7 +15,7 @@ export const STEPS = [
   step(1, 'catalog', '카탈로그 품목 관리', 'Manage Catalog Items', '4.1', 'Manage Catalog Items', 'F3149', 'MECCM', 'Purchaser', true, 'none'),
   step(2, 'pr', '셀프서비스 구매 요청', 'Create Purchase Requisition (Self-Service)', '4.2', 'Create Purchase Requisition', 'F1643A', 'ME51N', 'Employee', false, 'catalog'),
   step(3, 'masschange', '구매 요청 일괄 변경', 'Mass Changes to Purchase Requisitions', '4.3', 'Mass Changes to Purchase Requisitions', 'F2594', 'MEMASSRQ', 'Purchaser', true, 'pr'),
-  step(4, 'prmonitor', '구매 요청 품목 모니터링', 'Monitor Purchase Requisition Items', '4.4', 'Monitor Purchase Requisition Items', 'F2422', 'ME5A', 'Purchaser', true, 'pr'),
+  step(4, 'prmonitor', '구매 요청 품목 모니터', 'Monitor Purchase Requisition Items', '4.4', 'Monitor Purchase Requisition Items', 'F2422', 'ME5A', 'Purchaser', true, 'pr'),
   step(5, 'prapprove', '구매 요청 승인 (부서 관리자)', 'Approve Purchase Requisition', '4.5', 'My Inbox - Approve Purchase Requisitions', 'F0401', 'ME54N', 'Manager', true, 'pr'),
   step(6, 'workload', '구매 담당자 업무량 재배분', 'Manage Workload of Purchasers', '4.6', 'Manage Workload of Purchasers', 'F2504', 'ME5W', 'Purchasing Manager', true, 'prapprove'),
   step(7, 'po', '구매 요청 → 구매 오더 전환', 'Create Purchase Order from Requisition', '4.7', 'Process Purchase Requisitions (V2)', 'F1048A', 'ME57', 'Purchaser', false, 'workload'),
@@ -40,10 +40,10 @@ export const OPTS: ChainOpts = {
     workload: () => '구매 요청이 구매 그룹 003으로 재배분되었습니다',
     po: (n) => `표준 PO ${jo(n.po, '이')} 생성되었습니다`,
     poapprove: (n) => `구매 오더 ${jo(n.po, '이')} 릴리스되었습니다`,
-    confirm: (n) => `자재 전표 ${jo(n.gr, '이')} 전기되었습니다`,
+    confirm: (n) => `자재 문서 ${jo(n.gr, '이')} 전기되었습니다`,
     invoice: (n) => `전표 번호 ${jo(n.inv, '이')} 생성되었습니다`,
     reserve: (n) => `예약 ${jo(n.rsv, '이')} 생성되었습니다`,
-    gi: (n) => `자재 전표 ${jo(n.gi, '이')} 전기되었습니다 (201)`,
+    gi: (n) => `자재 문서 ${jo(n.gi, '이')} 전기되었습니다 (201)`,
   },
 };
 

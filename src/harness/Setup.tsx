@@ -21,7 +21,7 @@ const GROUPS: { title: string; icon: string; fields: Field[] }[] = [
     { k: 'purchasingGroup', label: '구매 그룹', hint: '003 + 500 EUR 초과 시 BPD 승인 워크플로 조건' },
     { k: 'plant', label: '플랜트' },
     { k: 'plantName', label: '플랜트 이름' },
-    { k: 'storageLocation', label: '저장 위치' },
+    { k: 'storageLocation', label: '저장 장소' },
   ] },
   { title: '공급업체', icon: 'supplier', fields: [
     { k: 'supplierNumber', label: '공급업체 번호' },
@@ -40,7 +40,7 @@ const GROUPS: { title: string; icon: string; fields: Field[] }[] = [
   ] },
   { title: '조건 및 회계', icon: 'accounting-document-verification', fields: [
     { k: 'paymentTerms', label: '지급 조건', hint: '0001 / 0002 / 0003' },
-    { k: 'incoterms', label: '인코텀즈' },
+    { k: 'incoterms', label: '인코텀스' },
     { k: 'taxCode', label: '세금 코드' },
     { k: 'glInventory', label: 'G/L 재고 (상품)', hint: '고객 시스템 계정과목표로 확인' },
     { k: 'glGrir', label: 'G/L GR/IR 청산', hint: '고객 시스템 계정과목표로 확인' },

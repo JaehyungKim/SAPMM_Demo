@@ -32,7 +32,7 @@ export const [referenceF, referenceG] = pair(() => {
       { key: 'p', label: '새 단가', w: 80, align: 'right', render: () => fmtAmt(REF_SUPPLIER.price, c.currency) },
     ] }],
     footer: true, done, doneMsg: `계약 ${jo(s.numbers.refContract, '이')} 템플릿을 참조해 생성되었습니다 – 두 번째 공급원이 확보되었습니다.`,
-    actions: [{ label: '참조 계약 생성', gui: '💾 저장', disabled: done, onClick: s.createReference, toast: `계약 ${s.numbers.refContract}` }],
+    actions: [{ label: '참조 계약 생성', gui: '저장', disabled: done, onClick: s.createReference, toast: `계약 ${s.numbers.refContract}` }],
   };
 });
 
@@ -46,7 +46,7 @@ export const [notifyF, notifyG] = pair(() => {
     { k: '2', type: '소진율', text: `TG11 목표 수량의 ${Math.round(((s.contract?.items[1]?.released ?? 0) / RV_ITEMS[1].target) * 100)}% 릴리스됨`, sev: '정보' },
   ];
   return {
-    app: '구매 계약 관리 – 알림', appId: 'F1600A', title: '내 계약 알림', gtitle: '아웃라인 계약 분석: 만료 예정',
+    app: '구매 계약 관리 – 알림', appId: 'F1600A', title: '내 계약 알림', gtitle: '개괄 계약 분석: 만료 예정',
     kpis: [{ label: '만료까지', value: `${left}일` }, { label: '유효 종료', value: fmtDate(to, c.dateFormat) }],
     tables: [{ title: '알림', rows, rowKey: (r) => r.k, cols: [
       { key: 't', label: '유형', w: 80, render: (r) => r.type }, { key: 'x', label: '내용', w: 320, render: (r) => r.text }, { key: 's', label: '중요도', w: 60, render: (r) => r.sev },
@@ -71,7 +71,7 @@ export const [massF, massG] = pair(() => {
       { key: 'v', label: '유효 종료', w: 100, render: () => fmtDate(s.contract?.validTo ?? todayIso(), c.dateFormat) },
     ] }],
     done, doneMsg: `일괄 변경 작업 ${jo(s.numbers.job, '이')} 완료되었습니다 – 선택한 계약의 유효 기간이 연장되었습니다.`,
-    actions: [{ label: '일괄 변경 적용', gui: '▶ 실행 (F8)', disabled: done, onClick: s.massExtend, toast: `작업 ${s.numbers.job}` }],
+    actions: [{ label: '일괄 변경 적용', gui: '실행 (F8)', disabled: done, onClick: s.massExtend, toast: `작업 ${s.numbers.job}` }],
   };
 });
 
@@ -82,7 +82,7 @@ export const [poapproveF, poapproveG] = pair(() => {
   const items = NB_ITEMS.map((n) => ({ ...n, text: mat(n.material) }));
   const v = items.reduce((a, i) => a + i.qty * CONTRACT_PRICE, 0);
   return {
-    app: '내 받은 편지함', appId: 'F0862', title: `구매 오더 ${s.numbers.po} 승인`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
+    app: '내 수신함', appId: 'F0862', title: `구매 오더 ${s.numbers.po} 승인`, gtitle: 'Business Workplace – PURCHASING_MANAGER',
     status: done ? ['Positive', '승인됨'] : ['Critical', '승인 대기'],
     fields: [{ label: '공급업체', value: SUP }, { label: '순 금액', value: fmtAmt(v, c.currency) }, { label: '승인 규칙', value: `구매 그룹 001 · ${PO_APPROVAL_LIMIT} EUR 초과` }, { label: '참조 계약', value: s.numbers.contract }],
     tables: [{ title: '품목', rows: items, rowKey: (r) => r.item, cols: [
@@ -90,7 +90,7 @@ export const [poapproveF, poapproveG] = pair(() => {
       { key: 'q', label: '수량', w: 60, align: 'right', render: (r) => r.qty }, { key: 'p', label: '계약 단가', w: 80, align: 'right', render: () => fmtAmt(CONTRACT_PRICE, c.currency) },
     ] }],
     done, doneMsg: `구매 오더 ${jo(s.numbers.po, '이')} 승인되어 공급업체에 발송되었습니다 – 입고가 가능합니다.`,
-    actions: [{ label: '승인', gui: '✔ 릴리스(승인)', disabled: done, onClick: s.approvePO, toast: '승인 완료' }],
+    actions: [{ label: '승인', gui: '릴리스(승인)', disabled: done, onClick: s.approvePO, toast: '승인 완료' }],
   };
 });
 
@@ -101,14 +101,14 @@ export const [reverseF, reverseG] = pair(() => {
   const amt = REVERSAL.qty * CONTRACT_PRICE;
   const rows = NB_ITEMS.map((n) => ({ ...n, posted: n.qty, rev: n.item === REVERSAL.item ? REVERSAL.qty : 0 }));
   return {
-    app: '구매 문서 기준 입고 전기', appId: 'F0843', title: `자재 전표 ${s.gr?.docNo ?? ''} 취소`, gtitle: `역분개 자재 전표 ${s.gr?.docNo ?? ''}`,
-    fields: [{ label: '자재 전표', value: s.gr?.docNo ?? '–' }, { label: '구매 오더', value: s.numbers.po }, { label: '이동 유형', value: '102 입고 역분개', help: 'reversal' }, { label: '사유', value: '0001 파손 · 오입고' }],
+    app: '구매 문서의 입고 전기', appId: 'F0843', title: `자재 문서 ${s.gr?.docNo ?? ''} 취소`, gtitle: `역분개 자재 문서 ${s.gr?.docNo ?? ''}`,
+    fields: [{ label: '자재 문서', value: s.gr?.docNo ?? '–' }, { label: '구매 오더', value: s.numbers.po }, { label: '이동 유형', value: '102 입고 역분개', help: 'reversal' }, { label: '사유', value: '0001 파손 · 오입고' }],
     tables: [{ title: '역분개할 품목 (부분)', rows, rowKey: (r) => r.item, cols: [
       { key: 'm', label: '자재', w: 60, render: (r) => r.material }, { key: 'p', label: '입고 수량', w: 80, align: 'right', render: (r) => r.posted },
       { key: 'r', label: '역분개 수량', w: 90, align: 'right', render: (r) => r.rev }, { key: 'n', label: '순 입고 수량', w: 90, align: 'right', render: (r) => r.posted - (done ? r.rev : 0) },
     ] }],
-    footer: true, done, doneMsg: `자재 전표 ${s.numbers.revDoc}(102)${pc(s.numbers.revDoc, '이')} 전기되었습니다 – 송장은 순 입고 수량 기준으로 제안됩니다.`,
-    actions: [{ label: '역분개 전기', gui: '전기', disabled: done || !s.gr, onClick: s.reverseGR, toast: `자재 전표 ${s.numbers.revDoc}` }],
+    footer: true, done, doneMsg: `자재 문서 ${s.numbers.revDoc}(102)${pc(s.numbers.revDoc, '이')} 전기되었습니다 – 송장은 순 입고 수량 기준으로 제안됩니다.`,
+    actions: [{ label: '역분개 전기', gui: '전기', disabled: done || !s.gr, onClick: s.reverseGR, toast: `자재 문서 ${s.numbers.revDoc}` }],
     extra: done ? <JournalTable lines={[{ acc: c.glGrir, text: 'GR/IR 청산 (역분개)', dc: '차변', amt }, { acc: c.glInventory, text: `재고 ${REVERSAL.material}`, dc: '대변', amt }]} /> : undefined,
   };
 });

@@ -49,11 +49,11 @@ export const STEPS = [
   step(5, 'block', '재고 보류 (가용 → 보류)', 'Block Material', '4.4', 'Transfer Stock - In-Plant', 'F1061', 'MB1B_344', 'Warehouse Clerk', false, 'none'),
   step(6, 'unblock', '보류 해제 (보류 → 가용)', 'Unblock Material to Unrestricted', '4.5', 'Transfer Stock - In-Plant', 'F1061', 'MB1B_343', 'Warehouse Clerk', false, 'block'),
   step(7, 'toqi', '보류 → 품질 검사 재고', 'Unblock Material to Quality Inspection', '4.6', 'Transfer Stock - In-Plant', 'F1061', 'MB1B_350', 'Warehouse Clerk', true, 'block'),
-  step(8, 'transfer1', '1단계 저장 위치 이전', 'One Step Stock Transfer', '4.7', 'Transfer Stock - In-Plant', 'F1061', 'MB1B', 'Warehouse Clerk', false, 'none'),
+  step(8, 'transfer1', '1단계 저장 장소 이전', 'One Step Stock Transfer', '4.7', 'Transfer Stock - In-Plant', 'F1061', 'MB1B', 'Warehouse Clerk', false, 'none'),
   step(9, 'remove', '2단계 이전 – 출고 (313)', 'Two Steps Stock Transfer (Remove)', '4.8', 'Transfer Stock - In-Plant', 'F1061', 'MB1B_313', 'Warehouse Clerk', true, 'none'),
   step(10, 'place', '2단계 이전 – 입고 (315)', 'Two Steps Stock Transfer (Place)', '4.9', 'Transfer Stock - In-Plant', 'F1061', 'MB1B_315', 'Warehouse Clerk', true, 'remove'),
   step(11, 'overview', '재고 현황 – 단일 자재', 'Stock Overview - Single Material', '4.10', 'Stock - Single Material', 'F1076', 'MMBE', 'Warehouse Clerk', true, 'none'),
-  step(12, 'matdocs', '자재 전표 개요', 'Material Documents Overview', '4.11', 'Material Documents Overview', 'F1077', 'MB51', 'Warehouse Clerk', true, 'none'),
+  step(12, 'matdocs', '자재 문서 개요', 'Material Documents Overview', '4.11', 'Material Documents Overview', 'F1077', 'MB51', 'Warehouse Clerk', true, 'none'),
   step(13, 'slow', '저회전·무회전 자재', 'Slow or Non-Moving Materials', '4.12', 'Slow or Non-Moving Materials', 'F2137', 'MC46', 'Inventory Manager', false, 'none'),
   step(14, 'dead', '불용 재고 분석', 'Dead Stock Analysis', '4.13', 'Dead Stock Analysis', 'F2899', 'MC50', 'Inventory Manager', true, 'none'),
   step(15, 'gma', '재고 이동 분석', 'Goods Movement Analysis', '4.14', 'Goods Movement Analysis', 'F2912', 'MB5B', 'Inventory Manager', true, 'none'),
@@ -67,7 +67,7 @@ export const OPTS: ChainOpts = {
     return Object.fromEntries(MOVES.map((m, i) => [m.id, String(base + i)]));
   },
   msgs: {
-    ...Object.fromEntries(MOVES.map((m) => [m.id, (n: Record<string, string>) => `자재 전표 ${jo(n[m.id], '이')} 전기되었습니다 (${m.mvt})`])),
+    ...Object.fromEntries(MOVES.map((m) => [m.id, (n: Record<string, string>) => `자재 문서 ${jo(n[m.id], '이')} 전기되었습니다 (${m.mvt})`])),
     slow: () => '저회전 자재 조회 완료',
   },
 };

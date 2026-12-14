@@ -33,8 +33,8 @@ export const [stockF, stockG] = pair(() => {
     app: '재고 - 단일 자재', appId: 'F1076', title: `${MAT} – ${MAT_TX}`, gtitle: '재고 개요: 기본 리스트',
     kpis: [{ label: '플랜트 가용 재고', value: '120 PC' }],
     fields: [{ label: '자재', value: MAT, help: 'material' }, { label: '플랜트', value: `${c.plant} ${c.plantName}`, help: 'plant' }, { label: '재주문점', value: '40 PC' }],
-    tables: [{ title: '저장 위치별 재고', rows, rowKey: (r) => r.sl, cols: [
-      { key: 's', label: '저장 위치', render: (r) => `${r.sl} ${r.name}` },
+    tables: [{ title: '저장 장소별 재고', rows, rowKey: (r) => r.sl, cols: [
+      { key: 's', label: '저장 장소', render: (r) => `${r.sl} ${r.name}` },
       { key: 'u', label: '가용 재고', align: 'right', render: (r) => `${r.unr} PC` },
       { key: 'b', label: '보류 재고', align: 'right', render: (r) => `${r.blk} PC` },
     ] }],
@@ -47,9 +47,9 @@ export const [transferF, transferG] = pair(() => {
   return {
     app: '재고 이전 - 플랜트 내', appId: 'F1061', title: `${MAT} 재고 이전`, gtitle: '이전 전기: 이동 유형 311',
     fields: [{ label: '자재', value: MAT, help: 'material' }, { label: '플랜트', value: c.plant }, { label: '보낸 곳', value: '101A Std. storage 1', help: 'sloc' }, { label: '받는 곳', value: '101R Storage Location Returns' }, { label: '수량', value: `${RET_QTY} PC` }],
-    done: d('transfer'), doneMsg: `자재 전표 ${jo(n.tr, '이')} 생성되었습니다 – 반품할 ${RET_QTY} PC가 반품 저장 위치 101R로 이동했습니다.`,
+    done: d('transfer'), doneMsg: `자재 문서 ${jo(n.tr, '이')} 생성되었습니다 – 반품할 ${RET_QTY} PC가 반품 저장 장소 101R로 이동했습니다.`,
     footer: true,
-    actions: [{ label: '전기', gui: '💾 전기', disabled: d('transfer'), onClick: () => s.mark('transfer'), toast: `자재 전표 ${n.tr} 생성`,
+    actions: [{ label: '전기', gui: '전기', disabled: d('transfer'), onClick: () => s.mark('transfer'), toast: `자재 문서 ${n.tr} 생성`,
       confirm: { title: '재고 이전', label: '전기', fields: [{ label: '보낸 곳', value: '101A 가용 재고' }, { label: '받는 곳', value: '101R 가용 재고' }, { label: '수량', value: `${RET_QTY} PC` }, { label: '이동 유형', value: '311' }] } }],
   };
 });
@@ -63,11 +63,11 @@ export const [retpoF, retpoG] = pair(() => {
     fields: [
       { label: '오더 유형', value: 'NB2 Enh.Ret.to Supplier', help: 'docType' }, { label: '공급업체', value: SUPT, help: 'supplier' },
       { label: '구매 조직 / 그룹', value: `${c.purchasingOrg} / 001` }, { label: '회사 코드', value: c.companyCode },
-      { label: '플랜트 / 저장 위치', value: `${c.plant} / 101R`, help: 'sloc' }, { label: '반품 품목', value: '✓ 모든 품목', help: 'returnsItem' },
+      { label: '플랜트 / 저장 장소', value: `${c.plant} / 101R`, help: 'sloc' }, { label: '반품 품목', value: '✓ 모든 품목', help: 'returnsItem' },
     ],
     tables: [{ title: '품목 개요', rows: ITEMS, rowKey: (r) => r.item, cols: [...itemCols(c.currency), { key: 'f', label: '후속 처리', w: 110, render: (r) => r.follow }] }],
     footer: true, done: d('retpo'), doneMsg: `반품 구매 오더 ${jo(n.retpo, '이')} 생성되었습니다. 출하 담당자의 '납기 도래 구매 오더'에 바로 나타납니다.`,
-    actions: [{ label: '저장', gui: '💾 저장', disabled: d('retpo'), onClick: () => s.mark('retpo'), toast: `반품 PO ${n.retpo} 생성` }],
+    actions: [{ label: '저장', gui: '저장', disabled: d('retpo'), onClick: () => s.mark('retpo'), toast: `반품 PO ${n.retpo} 생성` }],
   };
 });
 
@@ -82,7 +82,7 @@ export const [deliveryF, deliveryG] = pair(() => {
       { key: 'r', label: '수취인', w: 160, render: () => SUP.no }, { key: 'dl', label: '납품', w: 90, render: () => (d('delivery') ? n.dlv : '') },
     ] }],
     done: d('delivery'), doneMsg: `아웃바운드 납품 ${jo(n.dlv, '이')} 생성되었습니다 (납품 생성 로그 → 문서).`,
-    actions: [{ label: '백그라운드에서 납품 생성', gui: '⚙ 백그라운드', disabled: d('delivery'), onClick: () => s.mark('delivery'), toast: `납품 ${n.dlv} 생성` }],
+    actions: [{ label: '백그라운드에서 납품 생성', gui: '백그라운드', disabled: d('delivery'), onClick: () => s.mark('delivery'), toast: `납품 ${n.dlv} 생성` }],
   };
 });
 
@@ -96,10 +96,10 @@ export const [pgiF, pgiG] = pair(() => {
     tables: [{ title: '피킹', rows, rowKey: (r) => r.item, cols: [
       { key: 'i', label: '품목', w: 40, render: (r) => r.item }, { key: 'm', label: '자재', w: 60, render: (r) => r.material },
       { key: 'q', label: '납품 수량', w: 70, align: 'right', render: (r) => r.qty }, { key: 'p', label: '피킹 수량', w: 70, align: 'right', render: (r) => <>{r.picked}<Help k="pickedQty" /></> },
-      { key: 's', label: '저장 위치', w: 60, render: () => '101R' },
+      { key: 's', label: '저장 장소', w: 60, render: () => '101R' },
     ] }],
-    done: d('pgi'), doneMsg: <>출고가 전기되었습니다 – 자재 전표 {n.pgi}. 회계: <b>차변 GR/IR {fmtAmt(RET_QTY * PRICE, c.currency)} / 대변 재고</b>.</>,
-    actions: [{ label: '출고 전기', gui: '🚚 출고 전기', disabled: d('pgi'), onClick: () => s.mark('pgi'), toast: `반품 ${n.dlv} 출고 전기` }],
+    done: d('pgi'), doneMsg: <>출고가 전기되었습니다 – 자재 문서 {n.pgi}. 회계: <b>차변 GR/IR {fmtAmt(RET_QTY * PRICE, c.currency)} / 대변 재고</b>.</>,
+    actions: [{ label: '출고 전기', gui: '출고 전기', disabled: d('pgi'), onClick: () => s.mark('pgi'), toast: `반품 ${n.dlv} 출고 전기` }],
     extra: d('pgi') ? <JournalTable lines={[{ acc: c.glGrir, text: 'GR/IR 청산 (반품)', dc: '차변', amt: RET_QTY * PRICE }, { acc: c.glInventory, text: `재고 ${MAT} (101R)`, dc: '대변', amt: RET_QTY * PRICE }]} /> : undefined,
   };
 });
@@ -108,7 +108,7 @@ export const [monitorF, monitorG] = pair(() => {
   const { n, d, c } = use();
   const rows = ITEMS.map((i) => ({ ...i, out: d('pgi') ? i.qty : 0, cr: d('credit') && i.item === '10' ? i.qty : 0 }));
   return {
-    app: '구매 오더 품목 모니터링', appId: 'F2358', title: '구매 오더 품목', gtitle: '자재별 구매 문서',
+    app: '구매 오더 품목 모니터', appId: 'F2358', title: '구매 오더 품목', gtitle: '자재별 구매 문서',
     fields: [{ label: '구매 오더', value: n.retpo }, { label: '표시 통화', value: c.currency }],
     tables: [{ title: '반품 PO 품목', rows, rowKey: (r) => r.item, cols: [
       { key: 'po', label: '구매 오더 / 품목', w: 120, render: (r) => `${n.retpo} / ${r.item}` }, { key: 'm', label: '자재', w: 60, render: (r) => r.material },
@@ -132,11 +132,11 @@ export const [creditF, creditG] = pair(() => {
       { label: '송장 발행처', value: SUPT, help: 'supplier' }, { label: '참조', value: `CM-${n.retpo.slice(-4)}`, help: 'reference' },
       { label: '구매 오더 참조', value: n.retpo }, { label: '세금 코드', value: 'V0', help: 'taxCode' },
     ],
-    tables: [{ title: '송장 품목', rows: added ? [it] : [], rowKey: (r) => r.item, empty: "구매 오더를 '추가'하면 반품 품목이 제안됩니다", cols: itemCols(c.currency) }],
+    tables: [{ title: '송장 품목', rows: added ? [it] : [], rowKey: (r) => r.item, empty: "구매 오더를 '모두 지정'하면 반품 품목이 제안됩니다", cols: itemCols(c.currency) }],
     done: d('credit'), doneMsg: <>대변 메모 {n.credit}(회계 전표 {n.creditFi}){pc(n.credit, '이')} 전기되었습니다 – 공급업체 채무가 {fmtAmt(amt, c.currency)} 줄었습니다.</>,
     actions: [
-      { label: '추가', gui: '↵ 적용', disabled: added, onClick: () => s.setVal('creditAdded', true) },
-      { label: '전기', gui: '💾 전기', disabled: !added || d('credit'), onClick: () => s.mark('credit'), toast: `대변 메모 ${n.credit} 전기` },
+      { label: '모두 지정', gui: '적용', disabled: added, onClick: () => s.setVal('creditAdded', true) },
+      { label: '전기', gui: '전기', disabled: !added || d('credit'), onClick: () => s.mark('credit'), toast: `대변 메모 ${n.credit} 전기` },
     ],
     extra: added ? <JournalTable lines={[{ acc: c.glPayables, text: `공급업체 ${SUP.no}`, dc: '차변', amt }, { acc: c.glGrir, text: 'GR/IR 청산 (반품)', dc: '대변', amt }]} /> : undefined,
   };
@@ -147,14 +147,14 @@ export const [replaceF, replaceG] = pair(() => {
   const it = ITEMS[1];
   return {
     app: '대체 자재 수령 - 공급업체로부터', appId: 'MSR_VRM_GR', title: '공급업체 대체 자재 – 문서 선택', gtitle: '공급업체 대체 자재 수령',
-    fields: [{ label: '반품 PO 유형', value: 'NB2' }, { label: '반품 구매 오더', value: n.retpo }, { label: '대체 수량', value: `${it.qty} PC` }, { label: '입고 저장 위치 / 재고 유형', value: '101A / S 보류 재고', help: 'stockType' }],
+    fields: [{ label: '반품 PO 유형', value: 'NB2' }, { label: '반품 구매 오더', value: n.retpo }, { label: '대체 수량', value: `${it.qty} PC` }, { label: '입고 저장 장소 / 재고 유형', value: '101A / S 보류 재고', help: 'stockType' }],
     tables: [{ title: '공급업체 / 구매 오더 / 품목', rows: [it], rowKey: (r) => r.item, select: true, cols: [
       { key: 'v', label: '공급업체', w: 80, render: () => SUP.no }, { key: 'po', label: '반품 PO / 품목', w: 120, render: (r) => `${n.retpo} / ${r.item}` },
       { key: 'q', label: '반품 수량', w: 70, align: 'right', render: (r) => r.qty }, { key: 'rq', label: '대체 수량', w: 70, align: 'right', render: (r) => r.qty },
       { key: 'rp', label: '대체 PO', w: 90, render: () => (d('replace') ? n.replpo : '') }, { key: 'ib', label: '인바운드 납품', w: 90, render: () => (d('replace') ? n.ibd : '') },
     ] }],
     done: d('replace'), doneMsg: `대체 구매 오더 ${jo(n.replpo, '이')} 생성되었고 인바운드 납품 ${jo(n.ibd, '이')} 자동 생성되었습니다 (반품 개요).`,
-    actions: [{ label: '저장', gui: '💾 저장', disabled: d('replace'), onClick: () => s.mark('replace'), toast: `대체 PO ${n.replpo} 생성` }],
+    actions: [{ label: '저장', gui: '저장', disabled: d('replace'), onClick: () => s.mark('replace'), toast: `대체 PO ${n.replpo} 생성` }],
   };
 });
 
@@ -164,13 +164,13 @@ export const [replgrF, replgrG] = pair(() => {
   return {
     app: '인바운드 납품 변경', appId: 'VL32N', title: `인바운드 납품 ${n.ibd}`, gtitle: `인바운드 납품 ${n.ibd} 변경: 개요`,
     status: d('replgr') ? ['Positive', '입고 완료'] : ['Information', '입고 대기'],
-    fields: [{ label: '대체 구매 오더', value: n.replpo }, { label: '공급업체', value: SUPT }, { label: '저장 위치', value: '101A', help: 'sloc' }, { label: '재고 유형', value: 'S 보류 재고', help: 'stockType' }],
+    fields: [{ label: '대체 구매 오더', value: n.replpo }, { label: '공급업체', value: SUPT }, { label: '저장 장소', value: '101A', help: 'sloc' }, { label: '재고 유형', value: 'S 보류 재고', help: 'stockType' }],
     tables: [{ title: '품목 개요', rows: [it], rowKey: (r) => r.item, cols: [
       { key: 'm', label: '자재', w: 60, render: (r) => r.material }, { key: 'q', label: '납품 수량', w: 70, align: 'right', render: (r) => r.qty },
       { key: 'p', label: '입고 처리 수량', w: 90, align: 'right', render: (r) => r.qty },
     ] }],
-    done: d('replgr'), doneMsg: `인바운드 납품 ${n.ibd}에 대한 입고가 전기되었습니다 – 자재 전표 ${n.replgr} (보류 재고).`,
-    actions: [{ label: '입고 전기', gui: '📥 입고 전기', disabled: d('replgr'), onClick: () => s.mark('replgr'), toast: `입고 ${n.replgr} 전기` }],
+    done: d('replgr'), doneMsg: `인바운드 납품 ${n.ibd}에 대한 입고가 전기되었습니다 – 자재 문서 ${n.replgr} (보류 재고).`,
+    actions: [{ label: '입고 전기', gui: '입고 전기', disabled: d('replgr'), onClick: () => s.mark('replgr'), toast: `입고 ${n.replgr} 전기` }],
   };
 });
 
@@ -184,7 +184,7 @@ export const [followupF, followupG] = pair(() => {
       { key: 'q', label: '수량', w: 60, align: 'right', render: (r) => r.qty }, { key: 'f', label: '후속 조치', w: 160, render: () => (d('followup') ? '0011 가용 재고로 이전 ✓' : '–') },
     ] }],
     done: d('followup'), doneMsg: '물류 후속 조치가 저장되었습니다 – 검사 후 대체 자재가 가용 재고로 이전됩니다.',
-    actions: [{ label: '저장 및 확인', gui: '💾 저장 및 확인', disabled: d('followup'), onClick: () => s.mark('followup'), toast: '후속 조치 저장' }],
+    actions: [{ label: '저장 및 확인', gui: '저장 및 확인', disabled: d('followup'), onClick: () => s.mark('followup'), toast: '후속 조치 저장' }],
   };
 });
 

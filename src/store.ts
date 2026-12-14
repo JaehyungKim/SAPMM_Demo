@@ -257,7 +257,7 @@ export const useDemo = create<DemoState>()(
         // Undo the PO changes of the run (step 'change-po') so every run starts from the same values.
         const cfg = { ...get().config };
         const first = (f: string) => get().changeLog.find((e) => e.field.startsWith(f))?.oldValue;
-        const q = first('오더 수량'), p = first('순 오더 가격'), d = first('납품일');
+        const q = first('오더 수량'), p = first('오더 단가'), d = first('납품일');
         if (q !== undefined) cfg.quantity = Number(q);
         if (p !== undefined) cfg.netPrice = Number(p);
         if (d !== undefined) cfg.deliveryDate = d;
@@ -299,7 +299,7 @@ export const useDemo = create<DemoState>()(
         if (c.quantity !== undefined && c.quantity !== s.config.quantity)
           entries.push({ at, field: '오더 수량 (EKPO-MENGE)', oldValue: String(s.config.quantity), newValue: String(c.quantity), user: USER });
         if (c.netPrice !== undefined && c.netPrice !== s.config.netPrice)
-          entries.push({ at, field: '순 오더 가격 (EKPO-NETPR)', oldValue: s.config.netPrice.toFixed(2), newValue: c.netPrice.toFixed(2), user: USER });
+          entries.push({ at, field: '오더 단가 (EKPO-NETPR)', oldValue: s.config.netPrice.toFixed(2), newValue: c.netPrice.toFixed(2), user: USER });
         if (c.deliveryDate !== undefined && c.deliveryDate !== s.config.deliveryDate)
           entries.push({ at, field: '납품일 (EKET-EINDT)', oldValue: s.config.deliveryDate, newValue: c.deliveryDate, user: USER });
         if (!entries.length) {
@@ -333,7 +333,7 @@ export const useDemo = create<DemoState>()(
         set({
           grDocs: [...s.grDocs, doc],
           poStatus: total >= s.config.quantity ? 'Goods Received' : s.poStatus,
-          guiMessage: { type: 'S', text: `자재 전표 ${jo(doc.docNo, '이')} 전기되었습니다` },
+          guiMessage: { type: 'S', text: `자재 문서 ${jo(doc.docNo, '이')} 전기되었습니다` },
         });
       },
 
